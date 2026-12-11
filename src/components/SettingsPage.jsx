@@ -51,6 +51,7 @@ const EMPTY_SETTINGS = {
   polling_interval: '',
   interlock_enabled: false,
   write_relay_enabled: false,
+  auto_restore_relays: false,
   http_keep_alive_timeout: '',
   cors_origins: '',
   rate_limit_window_ms: '',
@@ -84,6 +85,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [savingPlc, setSavingPlc] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [testingTelegram, setTestingTelegram] = useState(false);
+  const [restoringRelays, setRestoringRelays] = useState(false);
   const [error, setError] = useState('');
   const [plcError, setPlcError] = useState('');
   const [settingsError, setSettingsError] = useState('');
@@ -395,6 +397,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
         reconnect_backoff_multiplier: Number(settings.reconnect_backoff_multiplier),
         interlock_enabled: Boolean(settings.interlock_enabled),
         write_relay_enabled: Boolean(settings.write_relay_enabled),
+        auto_restore_relays: Boolean(settings.auto_restore_relays),
         telegram_enabled: Boolean(settings.telegram_enabled),
         telegram_chat_id: settings.telegram_chat_id,
         email_enabled: Boolean(settings.email_enabled),
@@ -437,6 +440,25 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
       toast.error(testError.message || 'Không thể gửi tin nhắn kiểm tra Telegram');
     } finally {
       setTestingTelegram(false);
+    }
+  };
+
+  const handleRestoreSavedRelays = async () => {
+    if (!window.confirm('Khôi phục ngay relay A (Main) và B (Sub) theo trạng thái đã lưu của từng phòng?')) {
+      return;
+    }
+
+    setRestoringRelays(true);
+    try {
+      const result = await api.restoreSavedRelays();
+      const message =
+        `Đã khôi phục ${result.restored.length} relay; bỏ qua ${result.skipped.length} relay`;
+      if (result.skipped.length > 0) toast.error(message);
+      else toast.success(message);
+    } catch (restoreError) {
+      toast.error(restoreError.message || 'Không thể khôi phục trạng thái relay đã lưu');
+    } finally {
+      setRestoringRelays(false);
     }
   };
 
@@ -916,7 +938,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                           />
                           <span className="mt-1 block text-xs font-normal text-slate-500">Chỉ nhập scheme + hostname + port, không gồm path.</span>
                         </label>
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div className="mt-4 grid gap-3 sm:grid-cols-3">
                           <label className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm text-slate-700">
                             <input
                               type="checkbox"
@@ -935,6 +957,31 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                             />
                             Cho phép ghi relay
                           </label>
+                          <label className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm text-slate-700">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(settings.auto_restore_relays)}
+                              onChange={(event) => setSettings({ ...settings, auto_restore_relays: event.target.checked })}
+                              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            Tự khôi phục relay A/B khi backend/PLC khởi động lại
+                          </label>
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                          <p className="text-sm text-amber-900">
+                            A = Main, B = Sub. Hệ thống ghi lần lượt trạng thái đã lưu của từng phòng.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleRestoreSavedRelays}
+                            disabled={restoringRelays || !settingsLoaded || settingsLoading}
+                            className="flex items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {restoringRelays
+                              ? <Loader2 className="h-4 w-4 animate-spin" />
+                              : <Power className="h-4 w-4" />}
+                            Khôi phục relay đã lưu ngay
+                          </button>
                         </div>
                       </section>
 

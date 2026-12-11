@@ -1,7 +1,7 @@
 services:
   modbus-frontend:
     # Image name on Docker Hub
-    image: nguyenvietanh10326/hotel-modbus-frontend:v11.8
+    image: nguyenvietanh10326/hotel-modbus-frontend:v11.14
     
     # Allows local building if the image is not found on Hub or for development
     build: 
@@ -15,7 +15,10 @@ services:
     
     restart: unless-stopped
     
-    environment:
-      # Environment variables for Runtime injection via entrypoint.sh
-      REACT_APP_API_BASE: ${REACT_APP_API_BASE}
-      REACT_APP_SOCKET_URL: ${REACT_APP_SOCKET_URL}
+    networks:
+      - my_global_network
+
+networks:
+  my_global_network:
+    external: true
+    name: my_global_network

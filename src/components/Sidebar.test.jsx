@@ -1,17 +1,18 @@
+import { vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import Sidebar from './Sidebar';
 
 const defaultProps = {
   activePage: 'dashboard',
-  onNavigate: jest.fn(),
+  onNavigate: vi.fn(),
   connected: true,
-  onRefresh: jest.fn(),
-  onLogout: jest.fn(),
+  onRefresh: vi.fn(),
+  onLogout: vi.fn(),
   user: { username: 'admin', role: 'admin' },
   collapsed: false,
-  onToggleCollapse: jest.fn(),
+  onToggleCollapse: vi.fn(),
   mobileOpen: false,
-  onMobileClose: jest.fn(),
+  onMobileClose: vi.fn(),
   unreadCount: 0,
 };
 
@@ -22,7 +23,7 @@ test('shows the Vietnamese label for the room overview', () => {
 });
 
 test('opens the user guide when its navigation item is selected', () => {
-  const onNavigate = jest.fn();
+  const onNavigate = vi.fn();
   render(<Sidebar {...defaultProps} onNavigate={onNavigate} />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Hướng dẫn' }));
@@ -31,7 +32,7 @@ test('opens the user guide when its navigation item is selected', () => {
 });
 
 test('shows section links under the guide item and navigates to a selected section', () => {
-  const onNavigate = jest.fn();
+  const onNavigate = vi.fn();
   render(<Sidebar {...defaultProps} onNavigate={onNavigate} />);
 
   const guideItem = screen.getByRole('button', { name: 'Hướng dẫn' }).parentElement;
@@ -50,7 +51,7 @@ test('shows section links under the guide item and navigates to a selected secti
 });
 
 test('opens change-password page when profile is clicked', () => {
-  const onNavigate = jest.fn();
+  const onNavigate = vi.fn();
   render(<Sidebar {...defaultProps} onNavigate={onNavigate} />);
 
   fireEvent.click(screen.getByRole('button', { name: /admin admin/i }));
@@ -59,8 +60,8 @@ test('opens change-password page when profile is clicked', () => {
 });
 
 test('closes the mobile sidebar after opening the profile page', () => {
-  const onNavigate = jest.fn();
-  const onMobileClose = jest.fn();
+  const onNavigate = vi.fn();
+  const onMobileClose = vi.fn();
   render(
     <Sidebar
       {...defaultProps}

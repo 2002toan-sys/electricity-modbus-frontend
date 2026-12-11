@@ -1,7 +1,10 @@
+import { vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import GuidePage from './GuidePage';
 
-jest.mock('../docs/huong-dan-su-dung.md', () => '/huong-dan-su-dung.md');
+vi.mock('../docs/huong-dan-su-dung.md?url', () => ({
+  default: '/huong-dan-su-dung.md',
+}));
 
 const guideMarkdown = `# Hướng dẫn hệ thống
 
@@ -17,7 +20,7 @@ const guideMarkdown = `# Hướng dẫn hệ thống
 `;
 
 beforeEach(() => {
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = vi.fn().mockResolvedValue({
     ok: true,
     text: () => Promise.resolve(guideMarkdown),
   });

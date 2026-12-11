@@ -1,20 +1,22 @@
+import { vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import SettingsPage from './SettingsPage';
 import api from '../services/api';
 
-jest.mock('../services/api', () => ({
+vi.mock('../services/api', () => ({
   __esModule: true,
   default: {
-    getRoomsConfig: jest.fn().mockResolvedValue([]),
-    getPlcsConfig: jest.fn().mockResolvedValue([]),
-    getSystemSettings: jest.fn(),
-    createRoom: jest.fn(),
-    deleteRoom: jest.fn(),
-    createPlc: jest.fn(),
-    updateRoom: jest.fn(),
-    updatePlc: jest.fn(),
-    deletePlc: jest.fn(),
-    updateSystemSettings: jest.fn(),
+    getRoomsConfig: vi.fn().mockResolvedValue([]),
+    getPlcsConfig: vi.fn().mockResolvedValue([]),
+    getSystemSettings: vi.fn(),
+    createRoom: vi.fn(),
+    deleteRoom: vi.fn(),
+    createPlc: vi.fn(),
+    updateRoom: vi.fn(),
+    updatePlc: vi.fn(),
+    deletePlc: vi.fn(),
+    updateSystemSettings: vi.fn(),
+    restoreSavedRelays: vi.fn(),
   },
 }));
 
@@ -26,7 +28,7 @@ beforeEach(() => {
 test('allows an admin to add a PLC and refreshes the PLC list', async () => {
   api.createPlc.mockResolvedValue({ success: true });
 
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Quản lý PLC' }));
   fireEvent.click(screen.getByRole('button', { name: 'Thêm PLC' }));
 
@@ -59,9 +61,9 @@ test('deletes a PLC without rooms after confirmation', async () => {
     register_count: 2,
   }]);
   api.deletePlc.mockResolvedValue({ success: true });
-  jest.spyOn(window, 'confirm').mockReturnValue(true);
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Quản lý PLC' }));
   fireEvent.click(await screen.findByTitle('Xóa cấu hình PLC'));
 
@@ -83,7 +85,7 @@ test('allows an admin to update an existing PLC', async () => {
   }]);
   api.updatePlc.mockResolvedValue({ success: true });
 
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Quản lý PLC' }));
   fireEvent.click(await screen.findByTitle('Chỉnh sửa cấu hình PLC'));
   fireEvent.change(screen.getByRole('textbox', { name: 'Địa chỉ IP' }), {
@@ -118,7 +120,7 @@ test('allows an active API room to be hidden from the frontend', async () => {
     show_in_ui: 0,
   }]);
 
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
 
   expect(await screen.findByText('Ẩn khỏi giao diện')).toBeVisible();
   fireEvent.click(screen.getByTitle('Chỉnh sửa'));
@@ -144,7 +146,7 @@ test('copies a room configuration into a new room form', async () => {
   api.getRoomsConfig.mockResolvedValue([templateRoom]);
   api.createRoom.mockResolvedValue({ success: true });
 
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Sao chép cấu hình phòng 801' }));
 
   expect(screen.getByRole('heading', { name: 'Sao chép cấu hình phòng 801' })).toBeVisible();
@@ -181,9 +183,9 @@ test('selects and deactivates multiple rooms', async () => {
     { room_number: '803', floor: 8, is_active: 0 },
   ]);
   api.deleteRoom.mockResolvedValue({ success: true });
-  const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
+  const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
   fireEvent.click(await screen.findByRole('checkbox', { name: 'Chọn tất cả phòng đang bật' }));
   expect(screen.getByRole('checkbox', { name: 'Chọn phòng 801' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Chọn phòng 802' })).toBeChecked();
@@ -220,7 +222,7 @@ test('renders system settings independently from the PLC tab', async () => {
     email_to: '',
     state_transitions: { 'Trống-Có khách': 'Thông báo' },
   });
-  render(<SettingsPage onRoomsChanged={jest.fn()} />);
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
 
   fireEvent.click(screen.getByRole('button', { name: /Cấu hình chung/i }));
 
@@ -238,7 +240,7 @@ test('renders system settings independently from the PLC tab', async () => {
   });
   api.updateSystemSettings.mockResolvedValue({
     restartRequired: false,
-    settings: { cors_origins: [] },
+    settings: { cors_origins: [], auto_restore_relays: true },
   });
   expect(screen.getByRole('textbox', { name: 'Chat ID' })).not.toBeRequired();
   expect(screen.getByRole('textbox', { name: 'Email gửi' })).not.toBeRequired();
@@ -247,6 +249,9 @@ test('renders system settings independently from the PLC tab', async () => {
   expect(screen.getByLabelText('Mật khẩu ứng dụng')).not.toBeRequired();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Bật Telegram' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Bật Email' }));
+  fireEvent.click(screen.getByRole('checkbox', {
+    name: 'Tự khôi phục relay A/B khi backend/PLC khởi động lại',
+  }));
   expect(screen.getByRole('textbox', { name: 'Chat ID' })).toBeRequired();
   expect(screen.getByRole('textbox', { name: 'Email gửi' })).toBeRequired();
   expect(screen.getByRole('textbox', { name: 'Email nhận' })).toBeRequired();
@@ -262,7 +267,27 @@ test('renders system settings independently from the PLC tab', async () => {
       email_enabled: false,
       email_user: '',
       email_to: '',
+      auto_restore_relays: true,
     }));
   });
   await waitFor(() => expect(api.getSystemSettings).toHaveBeenCalled());
+});
+
+test('allows an admin to force restoration of saved relay states', async () => {
+  api.getSystemSettings.mockResolvedValue({ cors_origins: [], state_transitions: {} });
+  api.restoreSavedRelays.mockResolvedValue({
+    restored: [{ room: '201', type: 'main', status: 'on' }],
+    skipped: [],
+    errors: [],
+    success: true,
+  });
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+  render(<SettingsPage onRoomsChanged={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: /Cấu hình chung/i }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục relay đã lưu ngay' }));
+
+  await waitFor(() => {
+    expect(api.restoreSavedRelays).toHaveBeenCalledOnce();
+  });
 });

@@ -128,6 +128,10 @@ const api = {
     }
   },
 
+  async restoreSavedRelays() {
+    return this.requestRoomConfig('/relay/restore-saved', { method: 'POST' });
+  },
+
   async logout() {
     try {
       await fetch(`${AUTH_BASE}/logout`, {

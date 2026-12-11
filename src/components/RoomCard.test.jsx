@@ -1,8 +1,9 @@
+import { vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import RoomCard from './RoomCard';
 
 test('disables main relay control for non-admin users', () => {
-  const onToggleMain = jest.fn();
+  const onToggleMain = vi.fn();
   render(
     <RoomCard
       room="201"
@@ -11,7 +12,7 @@ test('disables main relay control for non-admin users', () => {
       subStatus={false}
       canControlMain={false}
       onToggleMain={onToggleMain}
-      onToggleSub={jest.fn()}
+      onToggleSub={vi.fn()}
     />
   );
 
@@ -30,8 +31,8 @@ test('shows the main relay status at full brightness for non-admin users', () =>
       mainStatus={true}
       subStatus={false}
       canControlMain={false}
-      onToggleMain={jest.fn()}
-      onToggleSub={jest.fn()}
+      onToggleMain={vi.fn()}
+      onToggleSub={vi.fn()}
     />
   );
 

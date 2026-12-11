@@ -1,16 +1,17 @@
+import { vi } from 'vitest';
 import api from './api';
 
 describe('verifyToken', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     api.clearAccessToken();
   });
 
   test('refreshes the cookie session after the access token expires', async () => {
-    jest.spyOn(global, 'fetch')
+    vi.spyOn(global, 'fetch')
       .mockResolvedValueOnce({
         status: 401,
-        headers: { get: jest.fn().mockReturnValue('application/json') },
+        headers: { get: vi.fn().mockReturnValue('application/json') },
       })
       .mockResolvedValueOnce({ status: 401 });
 
@@ -34,11 +35,11 @@ describe('verifyToken', () => {
   });
 
   test('returns the verified user for a valid JWT', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       status: 200,
       ok: true,
-      headers: { get: jest.fn().mockReturnValue('application/json') },
-      json: jest.fn().mockResolvedValue({
+      headers: { get: vi.fn().mockReturnValue('application/json') },
+      json: vi.fn().mockResolvedValue({
         success: true,
         user: { username: 'admin', role: 'admin' },
       }),
@@ -52,19 +53,19 @@ describe('verifyToken', () => {
 
   test('refreshes the access token before it expires', async () => {
     api.setAccessToken('expiring-access-token');
-    jest.spyOn(api, 'getAccessTokenExpirationTime').mockReturnValue(Date.now() + 60_000);
-    jest.spyOn(api, 'refreshSession').mockImplementation(async () => {
+    vi.spyOn(api, 'getAccessTokenExpirationTime').mockReturnValue(Date.now() + 60_000);
+    vi.spyOn(api, 'refreshSession').mockImplementation(async () => {
       api.setAccessToken('renewed-access-token');
       return {
         accessToken: 'renewed-access-token',
         user: { username: 'admin', role: 'admin' },
       };
     });
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       status: 200,
       ok: true,
-      headers: { get: jest.fn().mockReturnValue('application/json') },
-      json: jest.fn().mockResolvedValue({
+      headers: { get: vi.fn().mockReturnValue('application/json') },
+      json: vi.fn().mockResolvedValue({
         success: true,
         user: { username: 'admin', role: 'admin' },
       }),
@@ -91,27 +92,27 @@ describe('verifyToken', () => {
 
 describe('getStateHistory', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test('sends the history search term to the backend', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       status: 200,
-      json: jest.fn().mockResolvedValue({ data: [], pagination: {} }),
+      json: vi.fn().mockResolvedValue({ data: [], pagination: {} }),
     });
 
     await api.getStateHistory({ search: 'phòng 201' });
 
-    const requestUrl = new URL(fetch.mock.calls[0][0]);
+    const requestUrl = new URL(fetch.mock.calls[0][0], window.location.origin);
     expect(requestUrl.searchParams.get('search')).toBe('phòng 201');
   });
 
   test('sends date bounds, state, page and page size to the backend', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       status: 200,
-      json: jest.fn().mockResolvedValue({ data: [], pagination: {} }),
+      json: vi.fn().mockResolvedValue({ data: [], pagination: {} }),
     });
 
     await api.getStateHistory({
@@ -122,7 +123,8 @@ describe('getStateHistory', () => {
       limit: 50,
     });
 
-    const requestUrl = new URL(fetch.mock.calls[0][0]);
+    const requestUrl = new URL(fetch.mock.calls[0][0], window.location.origin);
+    expect(requestUrl.pathname).toBe('/api/monitor/history');
     expect(requestUrl.searchParams.get('startDate')).toBe('2026-11-01');
     expect(requestUrl.searchParams.get('endDate')).toBe('2026-11-05');
     expect(requestUrl.searchParams.get('state')).toBe('Có khách');
@@ -133,17 +135,17 @@ describe('getStateHistory', () => {
 
 describe('changePassword', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     api.clearAccessToken();
   });
 
   test('sends the CSRF header and refresh cookie with the password change request', async () => {
     api.setAccessToken('access-token');
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       status: 200,
-      headers: { get: jest.fn().mockReturnValue('application/json') },
-      json: jest.fn().mockResolvedValue({ success: true }),
+      headers: { get: vi.fn().mockReturnValue('application/json') },
+      json: vi.fn().mockResolvedValue({ success: true }),
     });
 
     await expect(api.changePassword({
@@ -172,22 +174,22 @@ describe('changePassword', () => {
 
 describe('recordActivity', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     api.clearAccessToken();
   });
 
   test('returns false when the refresh session has expired', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValue({ status: 401 });
+    vi.spyOn(global, 'fetch').mockResolvedValue({ status: 401 });
 
     await expect(api.recordActivity()).resolves.toBe(false);
   });
 
   test('rotates the refresh cookie and saves the renewed access token', async () => {
     api.setAccessToken('old-access-token');
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       status: 200,
       ok: true,
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         accessToken: 'renewed-access-token',
         user: { username: 'admin', role: 'admin' },
       }),

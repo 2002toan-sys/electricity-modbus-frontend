@@ -1,16 +1,17 @@
+import { vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import HistoryPage from './HistoryPage';
 import api from '../services/api';
 
-jest.mock('../services/api', () => ({
+vi.mock('../services/api', () => ({
   __esModule: true,
   default: {
-    getStateHistory: jest.fn(),
+    getStateHistory: vi.fn(),
   },
 }));
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   api.getStateHistory.mockResolvedValue({
     data: [],
     pagination: { page: 1, limit: 15, total: 0, totalPages: 1 },

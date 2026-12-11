@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, BookOpen, Loader2 } from 'lucide-react';
-import guideDocumentUrl from '../docs/huong-dan-su-dung.md';
+import guideDocumentUrl from '../docs/huong-dan-su-dung.md?url';
 
 const isHeading = (line) => /^#{1,3}\s+/.test(line);
 const isListItem = (line) => /^\s*(?:[-*]|\d+\.)\s+/.test(line);

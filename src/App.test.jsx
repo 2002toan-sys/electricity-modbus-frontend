@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { io } from 'socket.io-client';
 import App from './App';
@@ -6,28 +7,28 @@ import api from './services/api';
 let socketHandlers;
 let socket;
 
-jest.mock('./services/api', () => ({
+vi.mock('./services/api', () => ({
   __esModule: true,
   default: {
-    verifyToken: jest.fn(),
-    refreshSession: jest.fn(),
-    getAccessToken: jest.fn(),
-    setAccessToken: jest.fn(),
-    clearAccessToken: jest.fn(),
-    recordActivity: jest.fn(),
-    getPlcStatus: jest.fn(),
-    getNotifications: jest.fn(),
-    getRoomStates: jest.fn(),
+    verifyToken: vi.fn(),
+    refreshSession: vi.fn(),
+    getAccessToken: vi.fn(),
+    setAccessToken: vi.fn(),
+    clearAccessToken: vi.fn(),
+    recordActivity: vi.fn(),
+    getPlcStatus: vi.fn(),
+    getNotifications: vi.fn(),
+    getRoomStates: vi.fn(),
   },
 }));
 
-jest.mock('./Login', () => ({
+vi.mock('./Login', () => ({
   __esModule: true,
   default: () => <div>Login screen</div>,
 }));
 
-jest.mock('./components/Sidebar', () => ({ __esModule: true, default: () => null }));
-jest.mock('./components/DashboardPage', () => ({
+vi.mock('./components/Sidebar', () => ({ __esModule: true, default: () => null }));
+vi.mock('./components/DashboardPage', () => ({
   __esModule: true,
   default: ({ rooms = [] }) => (
     <div data-testid="dashboard-rooms">
@@ -35,26 +36,26 @@ jest.mock('./components/DashboardPage', () => ({
     </div>
   ),
 }));
-jest.mock('./components/HistoryPage', () => ({ __esModule: true, default: () => null }));
-jest.mock('./components/SettingsPage', () => ({ __esModule: true, default: () => null }));
-jest.mock('./components/NotificationPanel', () => ({ __esModule: true, default: () => null }));
-jest.mock('./components/ChangePasswordPage', () => ({ __esModule: true, default: () => null }));
-jest.mock('socket.io-client', () => ({
-  io: jest.fn(),
+vi.mock('./components/HistoryPage', () => ({ __esModule: true, default: () => null }));
+vi.mock('./components/SettingsPage', () => ({ __esModule: true, default: () => null }));
+vi.mock('./components/NotificationPanel', () => ({ __esModule: true, default: () => null }));
+vi.mock('./components/ChangePasswordPage', () => ({ __esModule: true, default: () => null }));
+vi.mock('socket.io-client', () => ({
+  io: vi.fn(),
 }));
 
 beforeEach(() => {
   localStorage.clear();
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   socketHandlers = {};
   socket = {
     connected: true,
-    on: jest.fn((event, handler) => {
+    on: vi.fn((event, handler) => {
       socketHandlers[event] = handler;
     }),
-    emit: jest.fn(),
-    connect: jest.fn(),
-    close: jest.fn(),
+    emit: vi.fn(),
+    connect: vi.fn(),
+    close: vi.fn(),
   };
   api.getAccessToken.mockReturnValue(null);
   api.refreshSession.mockResolvedValue({
