@@ -36,9 +36,11 @@ function App() {
   const [authCheckError, setAuthCheckError] = useState('');
   const [authRetry, setAuthRetry] = useState(0);
   const [rooms, setRooms] = useState([]);
+  const [roomsLoadError, setRoomsLoadError] = useState('');
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
+  const [reconnecting, setReconnecting] = useState(true);
   const [plcStatuses, setPlcStatuses] = useState({});
 
   // Sidebar state
@@ -48,6 +50,7 @@ function App() {
 
   const wsRef = useRef(null);
   const roomsRef = useRef([]);
+  const socketRoomStatesRef = useRef(new Map());
   const activePageRef = useRef(activePage);
   const lastActivitySignalRef = useRef(0);
 
@@ -175,6 +178,10 @@ function App() {
           localStorage.removeItem('user');
           setUser(null);
           setRooms([]);
+          setRoomsLoadError('');
+          setConnected(false);
+          setReconnecting(true);
+          socketRoomStatesRef.current.clear();
           setNotifications([]);
           return;
         }
@@ -208,6 +215,62 @@ function App() {
       return [floor, isConnected];
     })));
   }, []);
+
+  const mergeLatestSocketState = useCallback((room) => {
+    const socketState = socketRoomStatesRef.current.get(String(room.room));
+    if (!socketState) return room;
+
+    const socketTimestamp = Date.parse(socketState.timestamp);
+    const roomTimestamp = Date.parse(room.timestamp);
+    if (
+      Number.isFinite(socketTimestamp) &&
+      Number.isFinite(roomTimestamp) &&
+      socketTimestamp < roomTimestamp
+    ) {
+      return room;
+    }
+    return { ...room, ...socketState };
+  }, []);
+
+  const normalizeRoomList = useCallback((data) => {
+    if (!Array.isArray(data)) {
+      throw new Error('Backend trả về danh sách phòng không hợp lệ.');
+    }
+    return data
+      .filter((room) => Number(room.show_in_ui ?? 1) === 1)
+      .sort((a, b) => (
+        Number(a.floor) - Number(b.floor) || Number(a.room) - Number(b.room)
+      ))
+      .map(mergeLatestSocketState);
+  }, [mergeLatestSocketState]);
+
+  const loadRooms = useCallback(async () => {
+    if (roomsRef.current.length === 0) setLoading(true);
+    try {
+      const data = await api.getRoomStates();
+      setRooms(normalizeRoomList(data));
+      setRoomsLoadError('');
+    } catch (error) {
+      console.error('Lỗi tải dữ liệu:', error);
+      setRoomsLoadError(error.message || 'Không thể tải dữ liệu phòng.');
+      toast.error('Không thể tải dữ liệu phòng.');
+    } finally {
+      setLoading(false);
+    }
+  }, [normalizeRoomList]);
+
+  const refreshRooms = useCallback(async () => {
+    try {
+      const data = await api.getRoomStates();
+      const nextRooms = normalizeRoomList(data);
+      setRooms(nextRooms);
+      setRoomsLoadError('');
+      return nextRooms;
+    } catch (error) {
+      setRoomsLoadError(error.message || 'Không thể tải dữ liệu phòng.');
+      throw error;
+    }
+  }, [normalizeRoomList]);
 
   useEffect(() => {
     if (!user || authChecking || authCheckFailed) {
@@ -250,11 +313,11 @@ function App() {
     api.clearAccessToken();
     setUser(null);
     setRooms([]);
+    setRoomsLoadError('');
+    setConnected(false);
+    setReconnecting(true);
+    socketRoomStatesRef.current.clear();
     setNotifications([]);
-  };
-
-  const handleManualRefresh = () => {
-    window.location.reload();
   };
 
   // ===== Socket Connection =====
@@ -262,43 +325,62 @@ function App() {
     if (!user || authChecking || authCheckFailed) return;
 
     let active = true;
+    let serverDisconnectRetryTimer;
     // ---- Real Socket.IO ----
     const socket = io(socketUrl, {
       path: '/socket.io/',
       auth: (callback) => callback({ token: api.getAccessToken() }),
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionDelayMax: 5000,
-      reconnectionAttempts: 5,
+      reconnectionDelayMax: 30000,
+      reconnectionAttempts: Infinity,
     });
 
     socket.on('connect', () => {
+      if (serverDisconnectRetryTimer) {
+        window.clearTimeout(serverDisconnectRetryTimer);
+        serverDisconnectRetryTimer = undefined;
+      }
       console.log('✓ Socket.IO connected');
       setConnected(true);
+      setReconnecting(false);
     });
 
     socket.on('roomStateUpdate', (data) => {
-      setRooms((prev) =>
-        prev.map((room) => {
-          const roomKey = room.room != null ? room.room.toString() : '';
-          const remoteRoomState = data.roomStates
-            ? data.roomStates[roomKey] || data.roomStates[room.room]
-            : null;
-          const remoteCoilState = data.coilStates
-            ? data.coilStates[roomKey] || data.coilStates[room.room]
-            : null;
-          if (!remoteRoomState && !remoteCoilState) return room;
-          return {
-            ...room,
-            state: remoteRoomState?.state ?? room.state,
-            stateName: remoteRoomState?.stateName ?? room.stateName,
-            x_input: typeof remoteRoomState?.x_input !== 'undefined' ? remoteRoomState.x_input : room.x_input,
-            timestamp: remoteRoomState?.timestamp ?? room.timestamp,
-            mainStatus: remoteRoomState?.y_output_main ?? (remoteCoilState?.y_output_main ?? room.mainStatus),
-            subStatus: remoteRoomState?.y_output_sub ?? (remoteCoilState?.y_output_sub ?? room.subStatus),
-          };
-        })
-      );
+      const roomStates = data?.roomStates || {};
+      const coilStates = data?.coilStates || {};
+      const roomKeys = new Set([...Object.keys(roomStates), ...Object.keys(coilStates)]);
+
+      roomKeys.forEach((roomKey) => {
+        const remoteRoomState = roomStates[roomKey];
+        const remoteCoilState = coilStates[roomKey];
+        const previous = socketRoomStatesRef.current.get(roomKey) || {};
+        const patch = {};
+
+        if (remoteRoomState?.state !== undefined) patch.state = remoteRoomState.state;
+        if (remoteRoomState?.stateName !== undefined) patch.stateName = remoteRoomState.stateName;
+        if (remoteRoomState?.x_input !== undefined) patch.x_input = remoteRoomState.x_input;
+        const mainStatus = remoteRoomState?.y_output_main ?? remoteCoilState?.y_output_main;
+        const subStatus = remoteRoomState?.y_output_sub ?? remoteCoilState?.y_output_sub;
+        if (mainStatus !== undefined) patch.mainStatus = mainStatus;
+        if (subStatus !== undefined) patch.subStatus = subStatus;
+        const timestamp = remoteRoomState?.timestamp ?? remoteCoilState?.timestamp;
+        if (timestamp !== undefined) patch.timestamp = timestamp;
+
+        const previousTimestamp = Date.parse(previous.timestamp);
+        const incomingTimestamp = Date.parse(patch.timestamp);
+        if (
+          Number.isFinite(previousTimestamp) &&
+          Number.isFinite(incomingTimestamp) &&
+          incomingTimestamp < previousTimestamp
+        ) {
+          return;
+        }
+
+        socketRoomStatesRef.current.set(roomKey, { ...previous, ...patch });
+      });
+
+      setRooms((previousRooms) => previousRooms.map(mergeLatestSocketState));
     });
 
     socket.on('plcStatus', (data) => {
@@ -345,6 +427,7 @@ function App() {
     socket.on('disconnect', (reason) => {
       console.log('Socket.IO disconnected');
       setConnected(false);
+      setReconnecting(true);
 
       if (reason !== 'io server disconnect') return;
 
@@ -355,6 +438,10 @@ function App() {
           localStorage.removeItem('user');
           setUser(null);
           setRooms([]);
+          setRoomsLoadError('');
+          setConnected(false);
+          setReconnecting(true);
+          socketRoomStatesRef.current.clear();
           setNotifications([]);
           return;
         }
@@ -363,77 +450,139 @@ function App() {
         socket.connect();
       }).catch((error) => {
         console.error('Unable to restore the WebSocket session:', error);
+        if (serverDisconnectRetryTimer) {
+          window.clearTimeout(serverDisconnectRetryTimer);
+        }
+        serverDisconnectRetryTimer = window.setTimeout(() => {
+          if (active) socket.connect();
+        }, 5000);
       });
     });
 
-    socket.on('reconnect', () => {
-      console.log('✓ Socket.IO reconnected');
-      setConnected(true);
-      loadRooms();
+    socket.on('connect_error', (error) => {
+      console.error('Socket.IO connection failed:', error);
+      setConnected(false);
+      setReconnecting(true);
     });
 
     socket.on('error', (error) => {
       console.error('Socket.IO error:', error);
     });
 
+    const manager = socket.io;
+    const onReconnectAttempt = () => {
+      if (!active) return;
+      setConnected(false);
+      setReconnecting(true);
+    };
+    const onReconnectError = (error) => {
+      if (!active) return;
+      console.error('Socket.IO reconnect failed:', error);
+      setConnected(false);
+      setReconnecting(true);
+    };
+    const onReconnect = () => {
+      if (!active) return;
+      console.log('✓ Socket.IO reconnected');
+      setConnected(true);
+      setReconnecting(false);
+      loadRooms();
+    };
+    manager.on('reconnect_attempt', onReconnectAttempt);
+    manager.on('reconnect_error', onReconnectError);
+    manager.on('reconnect', onReconnect);
+
     wsRef.current = socket;
     return () => {
       active = false;
+      manager.off('reconnect_attempt', onReconnectAttempt);
+      manager.off('reconnect_error', onReconnectError);
+      manager.off('reconnect', onReconnect);
+      if (serverDisconnectRetryTimer) window.clearTimeout(serverDisconnectRetryTimer);
       socket.close();
       if (wsRef.current === socket) wsRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, authChecking, authCheckFailed, updatePlcStatuses]);
+  }, [
+    user,
+    authChecking,
+    authCheckFailed,
+    updatePlcStatuses,
+    loadRooms,
+    mergeLatestSocketState
+  ]);
 
   // ===== Load danh sách phòng =====
   useEffect(() => {
     if (user && !authChecking && !authCheckFailed) loadRooms();
-  }, [user, authChecking, authCheckFailed]);
+  }, [user, authChecking, authCheckFailed, loadRooms]);
 
-  const loadRooms = async () => {
-    try {
-      setLoading(true);
-      const data = await api.getRoomStates();
-      const sortedRooms = data
-        .filter((room) => Number(room.show_in_ui ?? 1) === 1)
-        .sort((a, b) => (
-        Number(a.floor) - Number(b.floor) || Number(a.room) - Number(b.room)
-      ));
-      setRooms(sortedRooms);
-    } catch (error) {
-      console.error('Lỗi tải dữ liệu:', error);
-      toast.error('Lỗi khi tải dữ liệu phòng');
-    } finally {
-      setLoading(false);
+  const applyVerifiedRelayResult = useCallback((results, roomNumber, relayType) => {
+    const roomKey = String(roomNumber);
+    const result = Array.isArray(results)
+      ? results.find((entry) => (
+        String(entry.room) === roomKey && entry.type === relayType
+      ))
+      : null;
+    if (
+      result?.verificationStatus !== 'VERIFIED' ||
+      !['on', 'off'].includes(result.status)
+    ) {
+      throw new Error('Backend chưa xác minh được trạng thái relay.');
     }
-  };
 
-  const refreshRooms = async () => {
-    const data = await api.getRoomStates();
-    setRooms(data
-      .filter((room) => Number(room.show_in_ui ?? 1) === 1)
-      .sort((a, b) => (
-      Number(a.floor) - Number(b.floor) || Number(a.room) - Number(b.room)
+    const socketState = socketRoomStatesRef.current.get(roomKey);
+    const socketTimestamp = Date.parse(socketState?.timestamp);
+    const verifiedTimestamp = Date.parse(result.timestamp);
+    const newerSocketState = Number.isFinite(socketTimestamp) &&
+      Number.isFinite(verifiedTimestamp) &&
+      socketTimestamp > verifiedTimestamp;
+    if (!newerSocketState) {
+      const verifiedStatus = result.status === 'on';
+      setRooms((previousRooms) => previousRooms.map((room) => (
+        String(room.room) === roomKey
+          ? {
+            ...room,
+            [relayType === 'main' ? 'mainStatus' : 'subStatus']: verifiedStatus
+          }
+          : room
       )));
-  };
+    }
+  }, []);
+
+  const syncRoomsAfterRelayFailure = useCallback(async (error) => {
+    try {
+      await refreshRooms();
+    } catch (refreshError) {
+      console.error('Unable to refresh room state after relay failure:', refreshError);
+    }
+    toast.error(error.message || 'Không thể cập nhật relay.');
+  }, [refreshRooms]);
 
   const toggleMainRelay = useCallback(async (roomNumber, newStatus) => {
+    const roomKey = String(roomNumber);
     try {
-      await api.setMainRelay([{ room: roomNumber.toString(), set: newStatus ? 'on' : 'off' }]);
+      const result = await api.setMainRelay([{
+        room: roomKey,
+        set: newStatus ? 'on' : 'off'
+      }]);
+      applyVerifiedRelayResult(result, roomKey, 'main');
     } catch (error) {
-      toast.error('Bạn không có quyền thực hiện thao tác này');
-      throw error;
+      await syncRoomsAfterRelayFailure(error);
     }
-  }, []);
+  }, [applyVerifiedRelayResult, syncRoomsAfterRelayFailure]);
 
   const toggleSubRelay = useCallback(async (roomNumber, newStatus) => {
+    const roomKey = String(roomNumber);
     try {
-      await api.setSubRelay([{ room: roomNumber.toString(), set: newStatus ? 'on' : 'off' }]);
+      const result = await api.setSubRelay([{
+        room: roomKey,
+        set: newStatus ? 'on' : 'off'
+      }]);
+      applyVerifiedRelayResult(result, roomKey, 'sub');
     } catch (error) {
-      toast.error('Bạn phải in thẻ phòng ' + roomNumber + ' trước khi thực hiện thao tác này');
-      throw error;
+      await syncRoomsAfterRelayFailure(error);
     }
-  }, []);
+  }, [applyVerifiedRelayResult, syncRoomsAfterRelayFailure]);
 
   const markAsRead = async (id) => {
     try {
@@ -543,7 +692,7 @@ function App() {
         activePage={activePage}
         onNavigate={setActivePage}
         connected={connected}
-        onRefresh={handleManualRefresh}
+        onRefresh={loadRooms}
         onLogout={handleLogout}
         user={user}
         collapsed={sidebarCollapsed}
@@ -572,20 +721,28 @@ function App() {
           </div>
           <span
             className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${connected ? 'bg-green-500 animate-pulse' : 'bg-red-400'}`}
-            title={connected ? 'Đã kết nối' : 'Mất kết nối'}
+            title={connected ? 'Đã kết nối' : reconnecting ? 'Đang thử kết nối lại' : 'Mất kết nối'}
           />
         </header>
 
         {/* Page content */}
         <main className="flex-1 overflow-hidden">
+          {!connected && (
+            <div role="status" aria-live="polite" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+              {reconnecting
+                ? 'Đang kết nối lại dữ liệu thời gian thực...'
+                : 'Kết nối thời gian thực đã mất.'}
+            </div>
+          )}
           {activePage === 'dashboard' && (
             <DashboardPage
               rooms={rooms}
               floors={floors}
+              roomsLoadError={roomsLoadError}
               canControlMainRelay={user?.role === 'admin'}
               onToggleMain={toggleMainRelay}
               onToggleSub={toggleSubRelay}
-              onRefresh={handleManualRefresh}
+              onRefresh={loadRooms}
             />
           )}
 

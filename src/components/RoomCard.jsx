@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { Power, Loader2 } from 'lucide-react';
 import { getStateColor } from '../utils/constants';
 
@@ -14,66 +14,40 @@ const RoomCard = React.memo(({
   // Backend trả room là số phòng thực (201, 302...) — dùng trực tiếp
   const displayName = room.toString();
 
-  // Optimistic local state — phản hồi ngay lập tức khi user bấm
-  // Sẽ được đồng bộ lại từ prop khi socket trả dữ liệu thực từ PLC
-  const [localMain, setLocalMain] = useState(mainStatus);
-  const [localSub, setLocalSub] = useState(subStatus);
-
-  // State loading để tránh spam click
-  const [isTogglingMain, setIsTogglingMain] = useState(false);
-  const [isTogglingSub, setIsTogglingSub] = useState(false);
-
-  // Theo dõi xem có đang trong quá trình toggle không
-  const pendingMain = useRef(false);
-  const pendingSub = useRef(false);
-
-  // Khi prop từ server thay đổi (sau khi PLC polling trả về),
-  // chỉ cập nhật local state nếu không đang chờ phản hồi
-  useEffect(() => {
-    if (!pendingMain.current) setLocalMain(mainStatus);
-  }, [mainStatus]);
-
-  useEffect(() => {
-    if (!pendingSub.current) setLocalSub(subStatus);
-  }, [subStatus]);
+  const [desiredMainStatus, setDesiredMainStatus] = useState(null);
+  const [desiredSubStatus, setDesiredSubStatus] = useState(null);
+  const isTogglingMain = desiredMainStatus !== null;
+  const isTogglingSub = desiredSubStatus !== null;
+  const displayedMainStatus = desiredMainStatus ?? mainStatus;
+  const displayedSubStatus = desiredSubStatus ?? subStatus;
 
   const bgColor = getStateColor(stateName).dashboard;
 
   const handleToggleMain = async (e) => {
     e.stopPropagation();
     if (isTogglingMain) return;
-    const nextState = !localMain;
-    // Optimistic update ngay lập tức
-    setLocalMain(nextState);
-    setIsTogglingMain(true);
-    pendingMain.current = true;
+    const nextState = !displayedMainStatus;
+    setDesiredMainStatus(nextState);
     try {
       await onToggleMain(room, nextState);
-    } catch {
-      // Rollback nếu API lỗi
-      setLocalMain(!nextState);
+    } catch (error) {
+      console.error(`Unable to update main relay for room ${room}:`, error);
     } finally {
-      pendingMain.current = false;
-      setIsTogglingMain(false);
+      setDesiredMainStatus(null);
     }
   };
 
   const handleToggleSub = async (e) => {
     e.stopPropagation();
     if (isTogglingSub) return;
-    const nextState = !localSub;
-    // Optimistic update ngay lập tức
-    setLocalSub(nextState);
-    setIsTogglingSub(true);
-    pendingSub.current = true;
+    const nextState = !displayedSubStatus;
+    setDesiredSubStatus(nextState);
     try {
       await onToggleSub(room, nextState);
-    } catch {
-      // Rollback nếu API lỗi
-      setLocalSub(!nextState);
+    } catch (error) {
+      console.error(`Unable to update sub relay for room ${room}:`, error);
     } finally {
-      pendingSub.current = false;
-      setIsTogglingSub(false);
+      setDesiredSubStatus(null);
     }
   };
 
@@ -91,7 +65,7 @@ const RoomCard = React.memo(({
           disabled={isTogglingMain || !canControlMain}
           title={canControlMain ? undefined : 'Chỉ quản trị viên được điều khiển relay chính'}
           className={`flex-1 py-3 px-4 rounded-xl font-semibold text-base flex justify-center items-center
-            ${localMain ? 'bg-white/60 shadow-white/70' : 'bg-white/20 shadow-white/30'}
+            ${displayedMainStatus ? 'bg-white/60 shadow-white/70' : 'bg-white/20 shadow-white/30'}
             ${isTogglingMain ? 'opacity-70 cursor-not-allowed' : !canControlMain ? 'cursor-not-allowed' : 'hover:scale-105 hover:shadow-lg hover:-translate-y-1 active:scale-95'}
             transition-all duration-200
           `}
@@ -99,7 +73,7 @@ const RoomCard = React.memo(({
           {isTogglingMain ? (
             <Loader2 className="w-5 h-5 animate-spin mr-2" />
           ) : (
-            <Power className={`w-5 h-5 inline-block mr-2 ${localMain ? 'animate-pulse' : ''}`} />
+            <Power className={`w-5 h-5 inline-block mr-2 ${displayedMainStatus ? 'animate-pulse' : ''}`} />
           )}
           A
         </button>
@@ -108,7 +82,7 @@ const RoomCard = React.memo(({
           onClick={handleToggleSub}
           disabled={isTogglingSub}
           className={`flex-1 py-3 px-4 rounded-xl font-semibold text-base flex justify-center items-center
-            ${localSub ? 'bg-white/60 shadow-white/70' : 'bg-white/20 shadow-white/30'}
+            ${displayedSubStatus ? 'bg-white/60 shadow-white/70' : 'bg-white/20 shadow-white/30'}
             ${isTogglingSub ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 hover:shadow-lg hover:-translate-y-1 active:scale-95'}
             transition-all duration-200
           `}
@@ -116,7 +90,7 @@ const RoomCard = React.memo(({
           {isTogglingSub ? (
             <Loader2 className="w-5 h-5 animate-spin mr-2" />
           ) : (
-            <Power className={`w-5 h-5 inline-block mr-2 ${localSub ? 'animate-pulse' : ''}`} />
+            <Power className={`w-5 h-5 inline-block mr-2 ${displayedSubStatus ? 'animate-pulse' : ''}`} />
           )}
           B
         </button>

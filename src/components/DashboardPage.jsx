@@ -17,7 +17,8 @@ const DashboardPage = ({
   canControlMainRelay,
   onToggleMain,
   onToggleSub,
-  onRefresh
+  onRefresh,
+  roomsLoadError
 }) => {
   // Count rooms per state
   const stateCounts = useMemo(() => {
@@ -50,6 +51,12 @@ const DashboardPage = ({
           <span>Làm mới</span>
         </button>
       </div>
+
+      {roomsLoadError && (
+        <div role="alert" className="mx-3 mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-4">
+          Không thể đồng bộ danh sách phòng: {roomsLoadError}
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 py-3 sm:py-4 flex-1">
         {/* 5 stat cards */}

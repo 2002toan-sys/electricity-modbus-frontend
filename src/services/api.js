@@ -9,6 +9,22 @@ const CSRF_HEADERS = {
 let refreshRequest = null;
 let accessToken = null;
 
+async function readJsonResponse(response, fallbackMessage) {
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error(`${fallbackMessage} (HTTP ${response.status}: invalid JSON)`, {
+      cause: error,
+    });
+  }
+
+  if (!response.ok) {
+    throw new Error(result?.error || `${fallbackMessage} (HTTP ${response.status})`);
+  }
+  return result;
+}
+
 const api = {
   getAccessToken() {
     return accessToken;
@@ -74,58 +90,44 @@ const api = {
   },
 
   async getRoomStates() {
-    try {
-      const response = await fetch(`${API_BASE}/monitor/rooms`, {
-        headers: this.getHeaders(),
-      });
-      if (response.status === 401) {
-        this.handleAuthError();
-        return [];
-      }
-      if (!response.ok) throw new Error('Failed to fetch rooms');
-      return await response.json();
-    } catch (error) {
-      console.error('API Error:', error);
-      return [];
+    const response = await fetch(`${API_BASE}/monitor/rooms`, {
+      headers: this.getHeaders(),
+    });
+    if (response.status === 401) {
+      this.handleAuthError();
+      throw new Error('Unauthorized');
     }
+    const rooms = await readJsonResponse(response, 'Failed to fetch rooms');
+    if (!Array.isArray(rooms)) {
+      throw new Error('Invalid room list response: expected an array.');
+    }
+    return rooms;
   },
 
   async setMainRelay(roomData) {
-    try {
-      const response = await fetch(`${API_BASE}/relay/main/set`, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: JSON.stringify(roomData),
-      });
-      if (response.status === 401) {
-        this.handleAuthError();
-        throw new Error('Unauthorized');
-      }
-      if (!response.ok) throw new Error('Failed to control room');
-      return await response.json();
-    } catch (error) {
-      console.error('API Error:', error);
-      throw error;
+    const response = await fetch(`${API_BASE}/relay/main/set`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(roomData),
+    });
+    if (response.status === 401) {
+      this.handleAuthError();
+      throw new Error('Unauthorized');
     }
+    return readJsonResponse(response, 'Failed to control main relay');
   },
 
   async setSubRelay(roomData) {
-    try {
-      const response = await fetch(`${API_BASE}/relay/sub/set`, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: JSON.stringify(roomData),
-      });
-      if (response.status === 401) {
-        this.handleAuthError();
-        throw new Error('Unauthorized');
-      }
-      if (!response.ok) throw new Error('Failed to control room');
-      return await response.json();
-    } catch (error) {
-      console.error('API Error:', error);
-      throw error;
+    const response = await fetch(`${API_BASE}/relay/sub/set`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(roomData),
+    });
+    if (response.status === 401) {
+      this.handleAuthError();
+      throw new Error('Unauthorized');
     }
+    return readJsonResponse(response, 'Failed to control sub relay');
   },
 
   async restoreSavedRelays() {

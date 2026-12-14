@@ -90,6 +90,38 @@ describe('verifyToken', () => {
   });
 });
 
+describe('getRoomStates', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test('preserves network and backend errors instead of returning an empty list', async () => {
+    const networkError = new Error('Backend unavailable');
+    vi.spyOn(global, 'fetch').mockRejectedValue(networkError);
+
+    await expect(api.getRoomStates()).rejects.toBe(networkError);
+
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      status: 503,
+      ok: false,
+      json: vi.fn().mockResolvedValue({ error: 'PLC service unavailable' }),
+    });
+    await expect(api.getRoomStates()).rejects.toThrow('PLC service unavailable');
+  });
+
+  test('rejects malformed room-list payloads', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: vi.fn().mockResolvedValue({ rooms: [] }),
+    });
+
+    await expect(api.getRoomStates()).rejects.toThrow(
+      'Invalid room list response: expected an array.'
+    );
+  });
+});
+
 describe('getStateHistory', () => {
   afterEach(() => {
     vi.restoreAllMocks();
