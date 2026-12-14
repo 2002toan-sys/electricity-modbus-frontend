@@ -1,6 +1,7 @@
 services:
   backend:
-    image: nguyenvietanh10326/hotel-modbus-backend:v12.1
+    image: nguyenvietanh10326/hotel-modbus-backend:production
+    pull_policy: always
     ports:
       - "3000:3000"
     restart: unless-stopped
@@ -24,13 +25,10 @@ services:
       hotel-network:
         aliases:
           - modbus-backend
-    deploy:
-      replicas: 1
-      restart_policy:
-        condition: any
 
   frontend:
-    image: nguyenvietanh10326/hotel-modbus-frontend:v12.1
+    image: nguyenvietanh10326/hotel-modbus-frontend:production
+    pull_policy: always
     ports:
       - "3001:3001"
     restart: unless-stopped
@@ -38,10 +36,6 @@ services:
       hotel-network:
         aliases:
           - modbus-frontend
-    deploy:
-      replicas: 1
-      restart_policy:
-        condition: any
 
 networks:
   hotel-network:
