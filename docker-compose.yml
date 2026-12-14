@@ -1,20 +1,11 @@
 services:
   modbus-frontend:
-    # Image name on Docker Hub
-    image: nguyenvietanh10326/hotel-modbus-frontend:v12.2
-    
-    # Allows local building if the image is not found on Hub or for development
-    build: 
-      context: .
-      dockerfile: Dockerfile
-
+    image: nguyenvietanh10326/hotel-modbus-frontend:production
+    pull_policy: always
     container_name: modbus_frontend_app
     ports:
-      # Outer port: 3001, Container port: 3001
       - "3001:3001"
-    
     restart: unless-stopped
-    
     networks:
       - my_global_network
 
