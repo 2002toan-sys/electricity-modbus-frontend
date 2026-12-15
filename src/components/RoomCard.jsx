@@ -52,10 +52,10 @@ const RoomCard = React.memo(({
   };
 
   return (
-    <div className={`relative h-40 rounded-lg shadow-lg transition-all duration-300 text-white cursor-pointer hover:shadow-xl flex flex-col justify-between ${bgColor}`}>
+    <div className={`ops-room-card relative h-40 shadow-lg transition-all duration-300 text-white flex flex-col justify-between ${bgColor}`}>
       {/* Số phòng */}
       <div className="p-2 text-center flex items-center justify-center flex-1">
-        <h3 className="text-3xl font-bold">{displayName}</h3>
+        <h2 className="text-3xl font-bold">{displayName}</h2>
       </div>
 
       {/* 2 Button Controls - dưới cùng */}
@@ -64,7 +64,10 @@ const RoomCard = React.memo(({
           onClick={handleToggleMain}
           disabled={isTogglingMain || !canControlMain}
           title={canControlMain ? undefined : 'Chỉ quản trị viên được điều khiển relay chính'}
-          className={`flex-1 py-3 px-4 rounded-xl font-semibold text-base flex justify-center items-center
+          aria-label={`Relay chính phòng ${room}: ${displayedMainStatus ? 'đang bật' : 'đang tắt'}`}
+          aria-pressed={Boolean(displayedMainStatus)}
+          aria-busy={isTogglingMain}
+          className={`ops-room-control flex-1 py-3 px-4 font-semibold text-base flex justify-center items-center
             ${displayedMainStatus ? 'bg-white/60 shadow-white/70' : 'bg-white/20 shadow-white/30'}
             ${isTogglingMain ? 'opacity-70 cursor-not-allowed' : !canControlMain ? 'cursor-not-allowed' : 'hover:scale-105 hover:shadow-lg hover:-translate-y-1 active:scale-95'}
             transition-all duration-200
@@ -81,7 +84,10 @@ const RoomCard = React.memo(({
         <button
           onClick={handleToggleSub}
           disabled={isTogglingSub}
-          className={`flex-1 py-3 px-4 rounded-xl font-semibold text-base flex justify-center items-center
+          aria-label={`Relay phụ phòng ${room}: ${displayedSubStatus ? 'đang bật' : 'đang tắt'}`}
+          aria-pressed={Boolean(displayedSubStatus)}
+          aria-busy={isTogglingSub}
+          className={`ops-room-control flex-1 py-3 px-4 font-semibold text-base flex justify-center items-center
             ${displayedSubStatus ? 'bg-white/60 shadow-white/70' : 'bg-white/20 shadow-white/30'}
             ${isTogglingSub ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 hover:shadow-lg hover:-translate-y-1 active:scale-95'}
             transition-all duration-200

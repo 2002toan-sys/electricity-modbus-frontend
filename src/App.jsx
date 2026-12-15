@@ -12,6 +12,7 @@ import HistoryPage from './components/HistoryPage';
 import GuidePage from './components/GuidePage';
 import SettingsPage from './components/SettingsPage';
 import ChangePasswordPage from './components/ChangePasswordPage';
+import PwaInstallButton from './components/PwaInstallButton';
 import { socketUrl } from './config/runtime';
 
 const api = realApi;
@@ -633,8 +634,8 @@ function App() {
 
   if (authChecking || authCheckFailed) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+      <div className="ops-page min-h-dvh flex flex-col items-center justify-center p-4">
+        <div className="ops-card ops-page-enter w-full max-w-md rounded-xl border bg-white p-6 text-center">
           {authChecking ? (
             <>
               <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
@@ -642,7 +643,7 @@ function App() {
             </>
           ) : (
             <>
-              <h2 className="text-lg font-bold text-slate-800">Không thể xác thực phiên</h2>
+              <h1 className="text-lg font-bold text-slate-800">Không thể xác thực phiên</h1>
               <p role="alert" className="mt-2 text-sm text-red-600">
                 {authCheckError}
               </p>
@@ -675,17 +676,23 @@ function App() {
   // ===== Loading =====
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-500 border-solid mb-4" />
-        <div className="text-lg font-medium text-slate-600 animate-pulse">Đang tải dữ liệu phòng...</div>
+      <div className="ops-page min-h-dvh flex flex-col items-center justify-center px-4">
+        <div className="ops-card ops-page-enter w-full max-w-sm rounded-2xl border bg-white px-6 py-8 text-center">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--login-accent)] text-white shadow-lg">
+            <Building2 aria-hidden="true" className="h-7 w-7" />
+          </div>
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+          <p role="status" className="text-sm font-medium text-slate-600">Đang tải dữ liệu phòng...</p>
+        </div>
       </div>
     );
   }
 
   // ========================= Giao diện chính =========================
   return (
-    <div className="flex h-screen overflow-hidden bg-white">
+    <div className="ops-page ops-page-enter flex h-dvh overflow-hidden">
       <Toaster position="top-right" toastOptions={{ style: { fontSize: '14px', borderRadius: '10px' } }} />
+      <PwaInstallButton />
 
       {/* ===== Sidebar ===== */}
       <Sidebar
@@ -705,19 +712,20 @@ function App() {
       {/* ===== Main area ===== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Mobile top bar */}
-        <header className="lg:hidden flex items-center gap-3 bg-white border-b border-slate-200 px-4 py-3 flex-shrink-0 shadow-sm">
+        <header className="ops-header lg:hidden flex items-center gap-3 border-b px-4 py-3 flex-shrink-0 shadow-sm">
           <button
             onClick={() => setMobileSidebarOpen(true)}
-            className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+            className="ops-header-action p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+            aria-label="Mở menu điều hướng"
           >
             <Menu className="w-5 h-5 text-slate-600" />
           </button>
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 shadow">
-            <Building2 className="w-4 h-4 text-white" />
+          <div className="ops-header-icon w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 shadow">
+            <Building2 aria-hidden="true" className="w-4 h-4 text-current" />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-xs font-bold text-slate-800 leading-tight uppercase tracking-wide whitespace-nowrap">Viet Phuong Center Hotel</h1>
-            <p className="text-[11px] text-slate-400 whitespace-nowrap">Hệ thống điều khiển điện</p>
+            <p className="text-xs font-bold leading-tight uppercase tracking-wide whitespace-nowrap">Viet Phuong Center Hotel</p>
+            <p className="text-[11px] whitespace-nowrap">Hệ thống điều khiển điện</p>
           </div>
           <span
             className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${connected ? 'bg-green-500 animate-pulse' : 'bg-red-400'}`}
@@ -726,7 +734,7 @@ function App() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-hidden">
+        <main key={activePage} className="ops-screen-enter flex-1 overflow-hidden">
           {!connected && (
             <div role="status" aria-live="polite" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
               {reconnecting

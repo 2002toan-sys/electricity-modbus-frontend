@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { LayoutDashboard, RefreshCw } from 'lucide-react';
 import RoomCard from './RoomCard';
 
 // Stat card configs — only 5 states
@@ -20,6 +20,8 @@ const DashboardPage = ({
   onRefresh,
   roomsLoadError
 }) => {
+  const [refreshing, setRefreshing] = useState(false);
+
   // Count rooms per state
   const stateCounts = useMemo(() => {
     const counts = {};
@@ -37,18 +39,43 @@ const DashboardPage = ({
       .flatMap((f) => floors[f]);
   }, [floors]);
 
+  const handleRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await onRefresh?.();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full overflow-y-auto">
+    <div className="ops-page flex flex-col h-full overflow-y-auto">
       {/* Page header */}
-      <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center">
-        <h2 className="text-base font-bold text-slate-800">Sơ đồ</h2>
+      <div className="ops-header flex-shrink-0 px-4 py-3 border-b flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <div className="ops-header-icon flex h-9 w-9 items-center justify-center rounded-lg">
+            <LayoutDashboard className="h-4 w-4" />
+          </div>
+          <div>
+            <h1 className="text-base font-bold leading-tight">Sơ đồ</h1>
+            <p className="mt-0.5 text-xs">Theo dõi trạng thái phòng theo thời gian thực</p>
+          </div>
+        </div>
         <button
-          onClick={onRefresh}
+          type="button"
+          onClick={handleRefresh}
           title="Làm mới"
-          className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 shadow-sm hover:bg-blue-100 hover:border-blue-300 transition-all flex-shrink-0 text-blue-700 text-xs font-bold"
+          aria-label="Làm mới dữ liệu phòng"
+          aria-busy={refreshing}
+          disabled={refreshing}
+          className="ops-header-action ops-primary relative z-10 flex min-h-11 sm:min-h-8 items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-500 shadow-sm flex-shrink-0 text-xs font-bold cursor-pointer disabled:cursor-wait disabled:opacity-80"
         >
-          <RefreshCw className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-          <span>Làm mới</span>
+          <RefreshCw
+            aria-hidden="true"
+            className={`w-3.5 h-3.5 text-current flex-shrink-0 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`}
+          />
+          <span>{refreshing ? 'Đang làm mới…' : 'Làm mới'}</span>
         </button>
       </div>
 
@@ -64,7 +91,7 @@ const DashboardPage = ({
           {STAT_CONFIGS.map(({ state, bg, border, text, dot }) => (
             <div
               key={state}
-              className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border ${bg} ${border} shadow-sm`}
+              className={`ops-card flex items-center justify-between gap-3 px-4 py-3 rounded-xl border ${bg} ${border}`}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className={`w-3 h-3 rounded-full flex-shrink-0 ${dot}`} />

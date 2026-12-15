@@ -32,22 +32,29 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white rounded-xl shadow-sm border border-slate-100 p-4">
+    <div className="ops-card flex flex-col h-full bg-white rounded-xl border p-4">
       {/* Header */}
-      <div className="flex justify-between items-center mb-3">
-        <h3 className="text-base font-bold flex items-center gap-2 text-slate-800">
-          <Bell className="w-5 h-5 text-blue-500" />
-          Thông báo
-          {unreadCount > 0 && (
-            <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
-              {unreadCount}
-            </span>
-          )}
-        </h3>
+      <div className="ops-panel-header flex justify-between items-center mb-3 border-b border-slate-100 pb-3">
+        <div>
+          <h1 className="text-base font-bold flex items-center gap-2 text-slate-800">
+            <Bell className="w-5 h-5 text-blue-500" />
+            Thông báo
+            {unreadCount > 0 && (
+              <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
+                {unreadCount}
+              </span>
+            )}
+          </h1>
+          <p className="mt-1 text-xs text-slate-500">Theo dõi sự kiện và thay đổi trạng thái phòng</p>
+        </div>
         {onClearAll && notifications.length > 0 && (
           <button
-            onClick={() => { onClearAll(); setPage(1); }}
-            className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 transition-colors font-medium"
+            onClick={() => {
+              if (!window.confirm('Xóa tất cả thông báo hiện có?')) return;
+              onClearAll();
+              setPage(1);
+            }}
+            className="ops-header-action flex items-center gap-1 text-xs text-red-500 hover:text-red-700 font-medium"
             title="Xóa tất cả"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -58,9 +65,15 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
 
       {/* Search */}
       <div className="relative mb-3">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <label htmlFor="notification-search" className="mb-1 block text-xs font-semibold text-slate-600">
+          Tìm kiếm
+        </label>
+        <Search aria-hidden="true" className="absolute bottom-2.5 left-3 w-4 h-4 text-slate-400" />
         <input
+          id="notification-search"
+          name="notification-search"
           type="text"
+          autoComplete="off"
           value={search}
           onChange={handleSearch}
           placeholder="Tìm kiếm phòng, trạng thái..."
@@ -79,13 +92,16 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
             const colors = getStateColor(notif.stateName).notif;
             const isRead = notif.read;
             return (
-              <div
+              <button
                 key={notif.id}
+                type="button"
                 onClick={() => onMarkAsRead(notif.id)}
-                className={`p-3 rounded-lg border-l-4 transition-all cursor-pointer select-none ${
+                disabled={isRead}
+                aria-label={`${isRead ? 'Thông báo đã đọc' : 'Đánh dấu đã đọc'}: ${notif.message}`}
+                className={`w-full p-3 rounded-lg border-l-4 transition-all text-left select-none ${
                   isRead
-                    ? 'bg-gray-50 border-gray-300'
-                    : `${colors.bg} ${colors.border} shadow-sm hover:shadow-md`
+                    ? 'bg-gray-50 border-gray-300 cursor-default'
+                    : `${colors.bg} ${colors.border} shadow-sm hover:shadow-md cursor-pointer`
                 }`}
               >
                 <div className="flex justify-between items-start gap-2">
@@ -106,7 +122,7 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
                     </div>
                   )}
                 </div>
-              </div>
+              </button>
             );
           })
         )}
@@ -122,6 +138,7 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage === 1}
+              aria-label="Trang trước"
               className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-4 h-4 text-slate-600" />
@@ -129,6 +146,7 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage === totalPages}
+              aria-label="Trang sau"
               className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight className="w-4 h-4 text-slate-600" />

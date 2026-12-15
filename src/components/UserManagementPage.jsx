@@ -97,7 +97,7 @@ const UserManagementPage = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-slate-800">Tài khoản người dùng</h3>
+          <h2 className="font-semibold text-slate-800">Tài khoản người dùng</h2>
           <p className="mt-1 text-sm text-slate-500">Mật khẩu được mã hóa ở backend trước khi lưu.</p>
         </div>
         <div className="flex gap-2">
@@ -113,7 +113,7 @@ const UserManagementPage = () => {
           <button
             type="button"
             onClick={openCreateForm}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            className="ops-primary flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold"
           >
             <Plus className="h-4 w-4" />
             Thêm người dùng
@@ -127,7 +127,7 @@ const UserManagementPage = () => {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="ops-card overflow-hidden rounded-xl border bg-white">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -193,7 +193,7 @@ const UserManagementPage = () => {
 
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl">
+          <div className="ops-card w-full max-w-lg rounded-2xl border bg-white">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <h3 className="font-bold text-slate-800">
                 {editingUserId ? 'Chỉnh sửa người dùng' : 'Thêm người dùng'}
