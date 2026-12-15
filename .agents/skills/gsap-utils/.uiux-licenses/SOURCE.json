@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/greensock/gsap-skills.git",
+  "revision": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+  "path": "skills/gsap-utils",
+  "license": "MIT",
+  "readme_declaration": false,
+  "files": [
+    {
+      "file": "LICENSE",
+      "sha256": "51b04b06556662dd817e8f4aa6d06bc7139dc73739e1319a7233cfde3e147b90"
+    }
+  ],
+  "supplemental_files": [
+    {
+      "file": "asset-usage.md",
+      "sha256": "dce036e4998088756be15ed9f2713d6451c19fb3a0f7865900d1cfc2efdbe648",
+      "source": null
+    }
+  ],
+  "asset_manifests": []
+}

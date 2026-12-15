@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/pbakaus/impeccable.git",
+  "revision": "c3bb418ee38ee49a6b999b7752c1368f3123a2bd",
+  "path": "plugin/skills/impeccable",
+  "license": "Apache-2.0",
+  "readme_declaration": false,
+  "files": [
+    {
+      "file": "LICENSE",
+      "sha256": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812"
+    },
+    {
+      "file": "NOTICE.md",
+      "sha256": "c60a093c2845fd9fb82f9c6f742ece31f379f8190b535309d32d66c45ccffdcb"
+    }
+  ],
+  "supplemental_files": [
+    {
+      "file": "asset-usage.md",
+      "sha256": "dce036e4998088756be15ed9f2713d6451c19fb3a0f7865900d1cfc2efdbe648",
+      "source": null
+    },
+    {
+      "file": "licenses/ehmo-platform-design-license",
+      "sha256": "1126322e2cc8d165adc4c792eeb195717de2bcc7b39be1ce77959d78e87ef685",
+      "source": "https://raw.githubusercontent.com/ehmo/platform-design-skills/baff03e456864470db3ba8acebc41a003cbfa541/LICENSE"
+    }
+  ],
+  "asset_manifests": []
+}

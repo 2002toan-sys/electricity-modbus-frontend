@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/magicuidesign/magicui.git",
+  "revision": "1ac985adca3cdfab9b1739253fd14209687c4e9c",
+  "path": "skills/magic-ui",
+  "license": "MIT",
+  "readme_declaration": false,
+  "files": [
+    {
+      "file": "LICENSE.md",
+      "sha256": "0147b84235ed916b8b4e89c1f80655351c5afe7d211b629be61f553a227b34ba"
+    }
+  ],
+  "supplemental_files": [
+    {
+      "file": "asset-usage.md",
+      "sha256": "dce036e4998088756be15ed9f2713d6451c19fb3a0f7865900d1cfc2efdbe648",
+      "source": null
+    }
+  ],
+  "asset_manifests": []
+}

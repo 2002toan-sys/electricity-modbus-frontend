@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+  "revision": "b7d5353e0130feb8c5574ef1251f8a1db1873ccb",
+  "path": ".claude/skills/ui-ux-pro-max",
+  "license": "MIT",
+  "readme_declaration": false,
+  "files": [
+    {
+      "file": "LICENSE",
+      "sha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014"
+    }
+  ],
+  "supplemental_files": [
+    {
+      "file": "asset-usage.md",
+      "sha256": "dce036e4998088756be15ed9f2713d6451c19fb3a0f7865900d1cfc2efdbe648",
+      "source": null
+    }
+  ],
+  "asset_manifests": []
+}

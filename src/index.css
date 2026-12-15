@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -8,4 +13,75 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes login-side-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.login-panel-enter {
+  animation: login-enter 260ms var(--ease-out) both;
+}
+
+.login-side-enter {
+  animation: login-side-enter 260ms var(--ease-out) both;
+}
+
+.login-side-enter-delay-1 {
+  animation-delay: 60ms;
+}
+
+.login-side-enter-delay-2 {
+  animation-delay: 120ms;
+}
+
+.login-password-icon {
+  transition: transform 160ms var(--ease-out);
+}
+
+.login-password-icon:active {
+  transform: scale(0.92);
+}
+
+.login-submit {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.login-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-panel-enter,
+  .login-side-enter,
+  .login-side-enter-delay-1,
+  .login-side-enter-delay-2 {
+    animation: none;
+  }
+
+  .login-password-icon,
+  .login-submit {
+    transition-duration: 0.01ms;
+  }
 }
