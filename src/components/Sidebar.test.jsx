@@ -76,11 +76,3 @@ test('closes the mobile sidebar after opening the profile page', () => {
   expect(onNavigate).toHaveBeenCalledWith('changePassword');
   expect(onMobileClose).toHaveBeenCalled();
 });
-
-test('gives the mobile close control an accessible name', () => {
-  const onMobileClose = vi.fn();
-  render(<Sidebar {...defaultProps} mobileOpen onMobileClose={onMobileClose} />);
-
-  fireEvent.click(screen.getByRole('button', { name: 'Đóng menu điều hướng' }));
-  expect(onMobileClose).toHaveBeenCalled();
-});

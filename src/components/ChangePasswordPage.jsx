@@ -36,14 +36,14 @@ const ChangePasswordPage = () => {
   };
 
   return (
-    <div className="ops-page h-full overflow-y-auto p-4 sm:p-6">
-      <div className="ops-card mx-auto max-w-xl rounded-xl border bg-white p-5 sm:p-6">
-        <div className="ops-panel-header mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
-          <div className="ops-header-icon flex h-10 w-10 items-center justify-center rounded-xl">
+    <div className="h-full overflow-y-auto bg-slate-50 p-4 sm:p-6">
+      <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-800">Đổi mật khẩu</h1>
+            <h2 className="text-lg font-bold text-slate-800">Đổi mật khẩu</h2>
             <p className="text-sm text-slate-500">Nhập mật khẩu hiện tại để xác nhận thay đổi.</p>
           </div>
         </div>

@@ -474,16 +474,16 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   }[activeTab];
 
   return (
-    <div className="ops-page h-full overflow-y-auto p-4 sm:p-6">
+    <div className="h-full overflow-y-auto bg-slate-50 p-4 sm:p-6">
       <div className="w-full">
-        <div className="ops-header mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="ops-header-icon flex h-10 w-10 items-center justify-center rounded-xl">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
               <Settings className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">Cài đặt hệ thống</h1>
-              <p className="text-sm">Quản lý cấu hình phòng và PLC Modbus</p>
+              <h2 className="text-lg font-bold text-slate-800">Cài đặt hệ thống</h2>
+              <p className="text-sm text-slate-500">Quản lý cấu hình phòng và PLC Modbus</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -492,7 +492,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                 type="button"
                 onClick={refreshCurrentTab}
                 disabled={currentTabLoading}
-                className="ops-header-action flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
               >
                 <RefreshCw className={`h-4 w-4 ${currentTabLoading ? 'animate-spin' : ''}`} />
                 Làm mới
@@ -505,7 +505,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                     type="button"
                     onClick={handleDeleteSelectedRooms}
                     disabled={deletingRooms}
-                    className="ops-header-action flex items-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                    className="flex items-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
                   >
                     {deletingRooms
                       ? <Loader2 className="h-4 w-4 animate-spin" />
@@ -516,7 +516,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                 <button
                   type="button"
                   onClick={openCreateForm}
-                  className="ops-header-action flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
                 >
                   <Plus className="h-4 w-4" />
                   Thêm phòng mới
@@ -526,17 +526,11 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           </div>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Cài đặt hệ thống"
-          className="mb-4 flex gap-2 border-b border-slate-200 overflow-x-auto"
-        >
+        <div className="mb-4 flex gap-2 border-b border-slate-200">
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === 'rooms'}
             onClick={() => setActiveTab('rooms')}
-            className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+            className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
               activeTab === 'rooms' ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
@@ -544,10 +538,8 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === 'plcs'}
             onClick={() => setActiveTab('plcs')}
-            className={`whitespace-nowrap flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
               activeTab === 'plcs' ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
@@ -556,10 +548,8 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === 'general'}
             onClick={openGeneralTab}
-            className={`whitespace-nowrap flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
               activeTab === 'general' ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
@@ -568,10 +558,8 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === 'users'}
             onClick={() => setActiveTab('users')}
-            className={`whitespace-nowrap flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
               activeTab === 'users' ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
@@ -586,7 +574,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           </div>
         )}
 
-        {activeTab === 'rooms' && <div className="ops-card w-full overflow-hidden rounded-xl border bg-white">
+        {activeTab === 'rooms' && <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -730,7 +718,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                 {plcError}
               </div>
             )}
-            <div className="ops-card w-full overflow-hidden rounded-xl border bg-white">
+            <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               {plcLoading ? (
                 <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -808,7 +796,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
         )}
 
         {activeTab === 'general' && (
-          <div className="ops-card w-full rounded-xl border bg-white p-5 sm:p-6">
+          <div className="w-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   {settingsError && (
                     <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                       {settingsError}
@@ -831,7 +819,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                   <form onSubmit={handleSaveSettings} className="space-y-7">
                     <fieldset disabled={!settingsLoaded || settingsLoading} className="w-full space-y-7 disabled:opacity-60">
                       <section>
-                        <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-700">Hệ thống</h2>
+                        <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-700">Hệ thống</h3>
                         <div className="grid gap-4 sm:grid-cols-2">
                           <label className="text-sm font-medium text-slate-700">
                             Cổng backend
@@ -1000,7 +988,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                       <section className="border-t border-slate-100 pt-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <div>
-                            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">Thông báo Telegram</h2>
+                            <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Thông báo Telegram</h3>
                             <p className="mt-1 text-xs text-slate-500">Bot token được ẩn khi tải cấu hình.</p>
                           </div>
                           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -1044,7 +1032,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                       <section className="border-t border-slate-100 pt-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <div>
-                            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">Thông báo Email</h2>
+                            <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Thông báo Email</h3>
                             <p className="mt-1 text-xs text-slate-500">Mật khẩu ứng dụng được ẩn khi tải cấu hình.</p>
                           </div>
                           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -1108,7 +1096,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                       </section>
 
                       <section className="border-t border-slate-100 pt-6">
-                        <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-700">Các trạng thái phòng</h2>
+                        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-700">Các trạng thái phòng</h3>
                         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                           {ROOM_STATES.map(({ name, description }) => (
                             <div key={name} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -1117,7 +1105,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                             </div>
                           ))}
                         </div>
-                        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-700">Mô tả chuyển trạng thái</h2>
+                        <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-700">Mô tả chuyển trạng thái</h3>
                         <p className="mb-4 text-xs text-slate-500">Mô tả giúp nhận biết sự kiện; có thể chỉnh nội dung thông báo gửi đi bên dưới.</p>
                         <div className="grid gap-4 sm:grid-cols-2">
                           {Object.entries(settings.state_transitions || {}).map(([transition, message]) => (
@@ -1182,7 +1170,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           <div className="max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
-                <h2 className="font-bold text-slate-800">{editingRoom ? `Sửa phòng ${editingRoom}` : copyingRoom ? `Sao chép cấu hình phòng ${copyingRoom}` : 'Thêm phòng mới'}</h2>
+                <h3 className="font-bold text-slate-800">{editingRoom ? `Sửa phòng ${editingRoom}` : copyingRoom ? `Sao chép cấu hình phòng ${copyingRoom}` : 'Thêm phòng mới'}</h3>
                 <p className="mt-1 text-xs text-slate-500">Nhập số phòng, tầng và địa chỉ/bit Modbus</p>
               </div>
               <button type="button" onClick={closeForm} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
@@ -1271,7 +1259,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           <div className="max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
-                <h2 className="font-bold text-slate-800">{editingPlc === null ? 'Thêm PLC mới' : `Cấu hình PLC tầng ${editingPlc}`}</h2>
+                <h3 className="font-bold text-slate-800">{editingPlc === null ? 'Thêm PLC mới' : `Cấu hình PLC tầng ${editingPlc}`}</h3>
                 <p className="mt-1 text-xs text-slate-500">Lưu cấu hình sẽ ngắt kết nối hiện tại và kết nối lại PLC</p>
               </div>
               <button type="button" onClick={closePlcForm} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">

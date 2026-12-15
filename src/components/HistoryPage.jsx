@@ -97,22 +97,22 @@ const HistoryPage = () => {
   };
 
   return (
-    <div className="ops-page flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full bg-slate-50 overflow-hidden">
       {/* Header */}
-      <div className="ops-header flex-shrink-0 px-4 py-3 border-b flex justify-between items-center shadow-sm">
+      <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center shadow-sm">
         <div className="flex items-center gap-2">
-          <div className="ops-header-icon w-8 h-8 rounded-lg flex items-center justify-center font-bold">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
             <History className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="text-base font-bold leading-tight">Lịch sử & Báo cáo</h1>
-            <p className="text-xs">Theo dõi sự kiện và thay đổi trạng thái các phòng</p>
+            <h2 className="text-base font-bold text-slate-800 leading-tight">Lịch sử & Báo cáo</h2>
+            <p className="text-xs text-slate-400">Theo dõi sự kiện và thay đổi trạng thái các phòng</p>
           </div>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="ops-card bg-white border-b px-4 py-3 flex-shrink-0">
+      <div className="bg-white border-b border-slate-200 px-4 py-3 shadow-sm flex-shrink-0">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(220px,2fr)_minmax(150px,1fr)_minmax(145px,1fr)_minmax(145px,1fr)_minmax(130px,0.8fr)_auto] items-end">
           <label htmlFor="history-search" className="block text-xs font-semibold text-slate-600">
             Tìm kiếm
@@ -201,7 +201,7 @@ const HistoryPage = () => {
 
       {/* Main Table Area */}
       <div className="flex-1 p-3 sm:p-4 overflow-y-auto">
-        <div className="ops-card bg-white rounded-xl border overflow-hidden flex flex-col h-full">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full">
           {loading ? (
             <div className="flex-1 flex flex-col items-center justify-center py-20 text-slate-400">
               <Loader2 className="w-8 h-8 animate-spin text-blue-500 mb-2" />

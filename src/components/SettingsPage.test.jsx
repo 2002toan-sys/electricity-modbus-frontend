@@ -29,7 +29,7 @@ test('allows an admin to add a PLC and refreshes the PLC list', async () => {
   api.createPlc.mockResolvedValue({ success: true });
 
   render(<SettingsPage onRoomsChanged={vi.fn()} />);
-  fireEvent.click(await screen.findByRole('tab', { name: 'Quản lý PLC' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Quản lý PLC' }));
   fireEvent.click(screen.getByRole('button', { name: 'Thêm PLC' }));
 
   fireEvent.change(screen.getByRole('spinbutton', { name: 'Tầng' }), { target: { value: '8' } });
@@ -64,7 +64,7 @@ test('deletes a PLC without rooms after confirmation', async () => {
   vi.spyOn(window, 'confirm').mockReturnValue(true);
 
   render(<SettingsPage onRoomsChanged={vi.fn()} />);
-  fireEvent.click(await screen.findByRole('tab', { name: 'Quản lý PLC' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Quản lý PLC' }));
   fireEvent.click(await screen.findByTitle('Xóa cấu hình PLC'));
 
   await waitFor(() => {
@@ -86,7 +86,7 @@ test('allows an admin to update an existing PLC', async () => {
   api.updatePlc.mockResolvedValue({ success: true });
 
   render(<SettingsPage onRoomsChanged={vi.fn()} />);
-  fireEvent.click(await screen.findByRole('tab', { name: 'Quản lý PLC' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Quản lý PLC' }));
   fireEvent.click(await screen.findByTitle('Chỉnh sửa cấu hình PLC'));
   fireEvent.change(screen.getByRole('textbox', { name: 'Địa chỉ IP' }), {
     target: { value: '192.168.1.18' },
@@ -224,7 +224,7 @@ test('renders system settings independently from the PLC tab', async () => {
   });
   render(<SettingsPage onRoomsChanged={vi.fn()} />);
 
-  fireEvent.click(screen.getByRole('tab', { name: /Cấu hình chung/i }));
+  fireEvent.click(screen.getByRole('button', { name: /Cấu hình chung/i }));
 
   expect(await screen.findByRole('heading', { name: 'Hệ thống' })).toBeVisible();
   await waitFor(() => expect(api.getSystemSettings).toHaveBeenCalled());
@@ -284,7 +284,7 @@ test('allows an admin to force restoration of saved relay states', async () => {
   vi.spyOn(window, 'confirm').mockReturnValue(true);
 
   render(<SettingsPage onRoomsChanged={vi.fn()} />);
-  fireEvent.click(screen.getByRole('tab', { name: /Cấu hình chung/i }));
+  fireEvent.click(screen.getByRole('button', { name: /Cấu hình chung/i }));
   fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục relay đã lưu ngay' }));
 
   await waitFor(() => {

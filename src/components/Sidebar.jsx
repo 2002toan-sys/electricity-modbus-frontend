@@ -39,7 +39,7 @@ const Sidebar = ({
     const navItems = NAV_ITEMS.filter(({ adminOnly }) => !adminOnly || user?.role === 'admin');
 
     return (
-      <div className="ops-sidebar flex flex-col h-full border-r">
+      <div className="flex flex-col h-full bg-white border-r border-slate-200 text-slate-700">
 
         {/* ===== TOP: Logo + Toggle ===== */}
         {showLabels ? (
@@ -49,9 +49,9 @@ const Sidebar = ({
               <Building2 className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="ops-sidebar-name text-xs font-bold leading-tight uppercase tracking-wide whitespace-nowrap">
+              <h1 className="text-xs font-bold text-slate-800 leading-tight uppercase tracking-wide whitespace-nowrap">
                 Viet Phuong Center Hotel
-              </p>
+              </h1>
               <p className="text-[11px] text-slate-400 whitespace-nowrap">Hệ thống điều khiển điện</p>
             </div>
             {/* Desktop collapse button */}
@@ -60,7 +60,6 @@ const Sidebar = ({
                 onClick={onToggleCollapse}
                 className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0"
                 title="Thu nhỏ"
-                aria-label="Thu nhỏ thanh điều hướng"
               >
                 <ChevronLeft className="w-4 h-4 text-slate-400" />
               </button>
@@ -70,7 +69,6 @@ const Sidebar = ({
               <button
                 onClick={onMobileClose}
                 className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0"
-                aria-label="Đóng menu điều hướng"
               >
                 <X className="w-4 h-4 text-slate-400" />
               </button>
@@ -86,7 +84,6 @@ const Sidebar = ({
               onClick={onToggleCollapse}
               className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-100 transition-colors"
               title="Mở rộng"
-              aria-label="Mở rộng thanh điều hướng"
             >
               <ChevronRight className="w-4 h-4 text-slate-500" />
             </button>
@@ -125,10 +122,10 @@ const Sidebar = ({
                     onNavigate(id);
                     if (isMobileDrawer) onMobileClose();
                   }}
-                  className={`ops-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-150
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-150
                     ${isActive
-                      ? 'ops-nav-item-active'
-                      : ''
+                      ? 'bg-blue-50 text-blue-700 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
                     }
                     ${!showLabels ? 'justify-center' : ''}
                   `}
@@ -206,10 +203,10 @@ const Sidebar = ({
                 onNavigate('changePassword');
                 if (isMobileDrawer) onMobileClose();
               }}
-              className={`ops-profile flex w-full items-center gap-2 px-3 py-2 rounded-xl text-left transition-colors ${
+              className={`flex w-full items-center gap-2 px-3 py-2 rounded-xl text-left transition-colors ${
                 activePage === 'changePassword'
-                  ? 'ops-nav-item-active'
-                  : ''
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'bg-slate-50 hover:bg-slate-100'
               }`}
               title="Đổi mật khẩu"
             >
@@ -218,7 +215,7 @@ const Sidebar = ({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-slate-700 truncate">{user?.username}</div>
-                <div className="ops-profile-role text-xs uppercase tracking-wide truncate">{user?.role}</div>
+                <div className="text-xs text-blue-500 uppercase tracking-wide truncate">{user?.role}</div>
               </div>
             </button>
           ) : (
@@ -243,7 +240,7 @@ const Sidebar = ({
 
           <button
             onClick={onLogout}
-            className={`ops-logout w-full flex items-center gap-2 px-3 py-2 rounded-xl transition-all font-medium text-sm ${!showLabels ? 'justify-center' : ''}`}
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-500 hover:text-red-600 transition-all font-medium text-sm ${!showLabels ? 'justify-center' : ''}`}
             title="Đăng xuất"
           >
             <LogOut className="w-4 h-4 flex-shrink-0" />

@@ -114,7 +114,7 @@ const MarkdownContent = ({ markdown }) => {
   const blocks = parseMarkdown(markdown);
 
   return (
-    <article className="ops-card w-full space-y-6 rounded-xl border bg-white px-5 py-6 sm:px-8 sm:py-8">
+    <article className="w-full space-y-6 rounded-xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-8 sm:py-8">
       <div className="space-y-6 text-base leading-8 text-slate-700">
         {blocks.map((block, index) => {
           if (block.type === 'heading') {
@@ -235,14 +235,14 @@ const GuidePage = () => {
   }, [retry]);
 
   return (
-    <div className="ops-page flex h-full flex-col overflow-hidden">
-      <header className="ops-header flex flex-shrink-0 items-center gap-3 border-b px-4 py-3 shadow-sm">
-        <div className="ops-header-icon flex h-9 w-9 items-center justify-center rounded-lg">
+    <div className="flex h-full flex-col overflow-hidden bg-slate-50">
+      <header className="flex flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
           <BookOpen className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-base font-bold">Hướng dẫn sử dụng</p>
-          <p className="text-xs">Hệ thống điều khiển điện phòng</p>
+          <h1 className="text-base font-bold text-slate-800">Hướng dẫn sử dụng</h1>
+          <p className="text-xs text-slate-500">Hệ thống điều khiển điện phòng</p>
         </div>
       </header>
 
