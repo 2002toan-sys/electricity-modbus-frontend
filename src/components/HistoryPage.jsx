@@ -97,7 +97,7 @@ const HistoryPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 overflow-hidden">
+    <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Header */}
       <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center shadow-sm">
         <div className="flex items-center gap-2">

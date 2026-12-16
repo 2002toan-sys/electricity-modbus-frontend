@@ -36,7 +36,7 @@ const ChangePasswordPage = () => {
   };
 
   return (
-    <div className="h-full overflow-y-auto bg-slate-50 p-4 sm:p-6">
+    <div className="h-full overflow-y-auto bg-white p-4 sm:p-6">
       <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">

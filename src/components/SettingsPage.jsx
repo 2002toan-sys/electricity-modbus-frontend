@@ -474,7 +474,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   }[activeTab];
 
   return (
-    <div className="h-full overflow-y-auto bg-slate-50 p-4 sm:p-6">
+    <div className="h-full overflow-y-auto bg-white p-4 sm:p-6">
       <div className="w-full">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

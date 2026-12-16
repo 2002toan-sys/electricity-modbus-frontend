@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, RefreshCw } from 'lucide-react';
 import RoomCard from './RoomCard';
 
 // Stat card configs — only 5 states
@@ -20,6 +20,31 @@ const DashboardPage = ({
   onRefresh,
   roomsLoadError
 }) => {
+  const [refreshStatus, setRefreshStatus] = useState('idle');
+  const successTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
+  }, []);
+
+  const handleRefresh = async () => {
+    if (refreshStatus === 'loading') return;
+
+    if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
+    setRefreshStatus('loading');
+
+    try {
+      const succeeded = await onRefresh();
+      setRefreshStatus(succeeded === false ? 'error' : 'success');
+      successTimerRef.current = window.setTimeout(() => {
+        setRefreshStatus('idle');
+      }, 1200);
+    } catch (error) {
+      console.error('Unable to refresh dashboard room data:', error);
+      setRefreshStatus('error');
+    }
+  };
+
   // Count rooms per state
   const stateCounts = useMemo(() => {
     const counts = {};
@@ -38,17 +63,53 @@ const DashboardPage = ({
   }, [floors]);
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto bg-white">
       {/* Page header */}
       <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center">
         <h2 className="text-base font-bold text-slate-800">Sơ đồ</h2>
         <button
-          onClick={onRefresh}
-          title="Làm mới"
-          className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 shadow-sm hover:bg-blue-100 hover:border-blue-300 transition-all flex-shrink-0 text-blue-700 text-xs font-bold"
+          type="button"
+          onClick={handleRefresh}
+          disabled={refreshStatus === 'loading'}
+          aria-busy={refreshStatus === 'loading'}
+          aria-label={
+            refreshStatus === 'loading'
+              ? 'Đang làm mới dữ liệu phòng'
+              : refreshStatus === 'success'
+                ? 'Đã làm mới dữ liệu phòng'
+                : refreshStatus === 'error'
+                  ? 'Không thể làm mới dữ liệu phòng'
+                  : 'Làm mới dữ liệu phòng'
+          }
+          title={
+            refreshStatus === 'success'
+              ? 'Đã làm mới'
+              : refreshStatus === 'error'
+                ? 'Không thể làm mới'
+                : 'Làm mới'
+          }
+          className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 shadow-sm hover:bg-blue-100 hover:border-blue-300 transition-all flex-shrink-0 text-blue-700 text-xs font-bold disabled:cursor-wait disabled:opacity-80"
         >
-          <RefreshCw className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-          <span>Làm mới</span>
+          {refreshStatus === 'success' ? (
+            <Check aria-hidden="true" className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+          ) : (
+            <RefreshCw
+              data-testid="refresh-icon"
+              aria-hidden="true"
+              className={`w-3.5 h-3.5 text-blue-600 flex-shrink-0 ${
+                refreshStatus === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''
+              }`}
+            />
+          )}
+          <span>
+            {refreshStatus === 'loading'
+              ? 'Đang làm mới'
+              : refreshStatus === 'success'
+                ? 'Đã làm mới'
+                : refreshStatus === 'error'
+                  ? 'Thử lại'
+                  : 'Làm mới'}
+          </span>
         </button>
       </div>
 

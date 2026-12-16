@@ -250,10 +250,12 @@ function App() {
       const data = await api.getRoomStates();
       setRooms(normalizeRoomList(data));
       setRoomsLoadError('');
+      return true;
     } catch (error) {
       console.error('Lỗi tải dữ liệu:', error);
       setRoomsLoadError(error.message || 'Không thể tải dữ liệu phòng.');
       toast.error('Không thể tải dữ liệu phòng.');
+      return false;
     } finally {
       setLoading(false);
     }

@@ -46,7 +46,12 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
         </h3>
         {onClearAll && notifications.length > 0 && (
           <button
-            onClick={() => { onClearAll(); setPage(1); }}
+            type="button"
+            onClick={() => {
+              if (!window.confirm('Bạn có chắc chắn muốn xóa tất cả thông báo?')) return;
+              onClearAll();
+              setPage(1);
+            }}
             className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 transition-colors font-medium"
             title="Xóa tất cả"
           >
@@ -79,10 +84,12 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
             const colors = getStateColor(notif.stateName).notif;
             const isRead = notif.read;
             return (
-              <div
+              <button
+                type="button"
                 key={notif.id}
+                aria-label={isRead ? notif.message : `Đánh dấu đã đọc: ${notif.message}`}
                 onClick={() => onMarkAsRead(notif.id)}
-                className={`p-3 rounded-lg border-l-4 transition-all cursor-pointer select-none ${
+                className={`w-full text-left p-3 rounded-lg border-l-4 transition-all cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                   isRead
                     ? 'bg-gray-50 border-gray-300'
                     : `${colors.bg} ${colors.border} shadow-sm hover:shadow-md`
@@ -106,7 +113,7 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
                     </div>
                   )}
                 </div>
-              </div>
+              </button>
             );
           })
         )}
