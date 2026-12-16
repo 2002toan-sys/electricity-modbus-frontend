@@ -526,7 +526,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
           </div>
         </div>
 
-        <div className="mb-4 flex gap-2 border-b border-white">
+        <div className="mb-4 flex gap-2 border-b border-slate-200">
           <button
             type="button"
             onClick={() => setActiveTab('rooms')}
@@ -985,7 +985,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                         </div>
                       </section>
 
-                      <section className="border-t border-white pt-6">
+                      <section className="border-t border-slate-100 pt-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Thông báo Telegram</h3>
@@ -1029,7 +1029,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                         </div>
                       </section>
 
-                      <section className="border-t border-white pt-6">
+                      <section className="border-t border-slate-100 pt-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Thông báo Email</h3>
@@ -1095,7 +1095,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                         </div>
                       </section>
 
-                      <section className="border-t border-white pt-6">
+                      <section className="border-t border-slate-100 pt-6">
                         <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-700">Các trạng thái phòng</h3>
                         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                           {ROOM_STATES.map(({ name, description }) => (
@@ -1138,7 +1138,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                         </div>
                       </section>
 
-                      <div className="flex flex-wrap justify-end gap-2 border-t border-white pt-5">
+                      <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5">
                         <button
                           type="button"
                           onClick={handleTestTelegram}
@@ -1168,7 +1168,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-white px-5 py-4">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
                 <h3 className="font-bold text-slate-800">{editingRoom ? `Sửa phòng ${editingRoom}` : copyingRoom ? `Sao chép cấu hình phòng ${copyingRoom}` : 'Thêm phòng mới'}</h3>
                 <p className="mt-1 text-xs text-slate-500">Nhập số phòng, tầng và địa chỉ/bit Modbus</p>
@@ -1236,7 +1236,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                   Hiển thị phòng trên giao diện (bỏ chọn vẫn có thể điều khiển qua API)
                 </label>
               </div>
-              <div className="flex justify-end gap-2 border-t border-white pt-4">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                 <button type="button" onClick={closeForm} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
                   Hủy
                 </button>
@@ -1257,7 +1257,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
       {plcForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-white px-5 py-4">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
                 <h3 className="font-bold text-slate-800">{editingPlc === null ? 'Thêm PLC mới' : `Cấu hình PLC tầng ${editingPlc}`}</h3>
                 <p className="mt-1 text-xs text-slate-500">Lưu cấu hình sẽ ngắt kết nối hiện tại và kết nối lại PLC</p>
@@ -1299,7 +1299,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
                   </label>
                 ))}
               </div>
-              <div className="flex justify-end gap-2 border-t border-white pt-4">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                 <button type="button" onClick={closePlcForm} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
                   Hủy
                 </button>

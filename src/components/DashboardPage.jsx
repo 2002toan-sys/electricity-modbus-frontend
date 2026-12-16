@@ -65,7 +65,7 @@ const DashboardPage = ({
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-white">
       {/* Page header */}
-      <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-white flex justify-between items-center">
+      <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center">
         <h2 className="text-base font-bold text-slate-800">Sơ đồ</h2>
         <button
           type="button"

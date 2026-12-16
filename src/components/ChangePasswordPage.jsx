@@ -92,7 +92,7 @@ const ChangePasswordPage = () => {
               className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </label>
-          <div className="flex justify-end border-t border-white pt-4">
+          <div className="flex justify-end border-t border-slate-100 pt-4">
             <button
               type="submit"
               disabled={saving}

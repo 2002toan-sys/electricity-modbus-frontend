@@ -39,12 +39,12 @@ const Sidebar = ({
     const navItems = NAV_ITEMS.filter(({ adminOnly }) => !adminOnly || user?.role === 'admin');
 
     return (
-      <div className="flex flex-col h-full bg-white border-r border-white text-slate-700">
+      <div className="flex flex-col h-full bg-white border-r border-slate-200 text-slate-700">
 
         {/* ===== TOP: Logo + Toggle ===== */}
         {showLabels ? (
           /* Expanded: horizontal row */
-          <div className="flex items-center gap-3 px-4 py-4 border-b border-white">
+          <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-100">
             <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 shadow">
               <Building2 className="w-5 h-5 text-white" />
             </div>
@@ -76,7 +76,7 @@ const Sidebar = ({
           </div>
         ) : (
           /* Collapsed: vertical stack — icon then expand button */
-          <div className="flex flex-col items-center pt-3 pb-2 border-b border-white gap-2">
+          <div className="flex flex-col items-center pt-3 pb-2 border-b border-slate-100 gap-2">
             <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow">
               <Building2 className="w-5 h-5 text-white" />
             </div>
@@ -91,7 +91,7 @@ const Sidebar = ({
         )}
 
         {/* ===== CONNECTION STATUS ===== */}
-        <div className={`px-3 py-3 border-b border-white flex items-center justify-center`}>
+        <div className={`px-3 py-3 border-b border-slate-100 flex items-center justify-center`}>
           {/* Dot + label (Status Pill) */}
           <div
             className={`flex items-center gap-2 flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border shadow-sm transition-all ${
@@ -155,7 +155,7 @@ const Sidebar = ({
                       aria-label="Điều hướng hướng dẫn"
                       className="min-h-0 overflow-hidden"
                     >
-                      <div className="ml-5 mt-1 space-y-1 border-l border-white pl-2">
+                      <div className="ml-5 mt-1 space-y-1 border-l border-slate-200 pl-2">
                         {GUIDE_NAVIGATION.map(({ id: sectionId, label: sectionLabel, level }) => (
                           <a
                             key={sectionId}
@@ -195,7 +195,7 @@ const Sidebar = ({
         </nav>
 
         {/* ===== BOTTOM: USER + LOGOUT ===== */}
-        <div className="border-t border-white px-2 py-3 space-y-1">
+        <div className="border-t border-slate-100 px-2 py-3 space-y-1">
           {showLabels ? (
             <button
               type="button"
