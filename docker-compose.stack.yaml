@@ -1,6 +1,6 @@
 services:
   backend:
-    image: nguyenvietanh10326/hotel-modbus-backend:v12.1
+    image: nguyenvietanh10326/hotel-modbus-backend:v12.3
     ports:
       - "3000:3000"
     restart: unless-stopped
@@ -30,7 +30,7 @@ services:
         condition: any
 
   frontend:
-    image: nguyenvietanh10326/hotel-modbus-frontend:v12.1
+    image: nguyenvietanh10326/hotel-modbus-frontend:v12.3
     ports:
       - "3001:3001"
     restart: unless-stopped
