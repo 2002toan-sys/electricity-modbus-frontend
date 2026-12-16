@@ -99,7 +99,7 @@ const HistoryPage = () => {
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-slate-200 flex justify-between items-center shadow-sm">
+      <div className="flex-shrink-0 px-4 py-3 bg-white border-b border-white flex justify-between items-center shadow-sm">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
             <History className="w-4 h-4" />
@@ -112,7 +112,7 @@ const HistoryPage = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white border-b border-slate-200 px-4 py-3 shadow-sm flex-shrink-0">
+      <div className="bg-white border-b border-white px-4 py-3 shadow-sm flex-shrink-0">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(220px,2fr)_minmax(150px,1fr)_minmax(145px,1fr)_minmax(145px,1fr)_minmax(130px,0.8fr)_auto] items-end">
           <label htmlFor="history-search" className="block text-xs font-semibold text-slate-600">
             Tìm kiếm

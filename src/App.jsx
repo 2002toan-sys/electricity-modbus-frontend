@@ -707,7 +707,7 @@ function App() {
       {/* ===== Main area ===== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Mobile top bar */}
-        <header className="lg:hidden flex items-center gap-3 bg-white border-b border-slate-200 px-4 py-3 flex-shrink-0 shadow-sm">
+        <header className="lg:hidden flex items-center gap-3 bg-white border-b border-white px-4 py-3 flex-shrink-0 shadow-sm">
           <button
             onClick={() => setMobileSidebarOpen(true)}
             className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
