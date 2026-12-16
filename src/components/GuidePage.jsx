@@ -120,7 +120,7 @@ const MarkdownContent = ({ markdown }) => {
           if (block.type === 'heading') {
             const HeadingTag = `h${block.level}`;
             const headingClass = block.level === 1
-              ? 'border-b border-slate-200 pb-4 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl'
+              ? 'border-b border-white pb-4 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl'
               : block.level === 2
                 ? 'rounded-r-lg border-l-4 border-blue-500 bg-blue-50/70 px-4 py-3 text-2xl font-bold text-blue-950'
                 : 'rounded-r border-l-2 border-indigo-300 bg-indigo-50/50 px-3 py-1 text-lg font-bold text-indigo-950';
@@ -188,7 +188,7 @@ const MarkdownContent = ({ markdown }) => {
             );
           }
 
-          return <hr key={index} className="border-slate-200" />;
+          return <hr key={index} className="border-white" />;
         })}
       </div>
     </article>

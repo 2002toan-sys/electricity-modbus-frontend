@@ -121,7 +121,7 @@ const NotificationPanel = ({ notifications, onMarkAsRead, onClearAll }) => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-white">
           <span className="text-xs text-slate-500">
             {filtered.length} thông báo &middot; Trang {safePage}/{totalPages}
           </span>

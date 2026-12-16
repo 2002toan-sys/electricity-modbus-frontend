@@ -217,7 +217,7 @@ const HistoryPage = () => {
             <div className="flex-1 overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <tr className="bg-slate-50/80 border-b border-white text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="py-3 px-4">Ngày</th>
                     <th className="py-3 px-4">Giờ</th>
                     <th className="py-3 px-3">Phòng</th>
@@ -286,7 +286,7 @@ const HistoryPage = () => {
           )}
 
           {/* Pagination Controls */}
-          <div className="px-4 py-3 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 flex-shrink-0">
+          <div className="px-4 py-3 bg-white border-t border-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 flex-shrink-0">
             <div>
               Tổng số <span className="font-bold text-slate-800">{pagination.total}</span> sự kiện
               (Trang <span className="font-bold text-slate-800">{pagination.page}</span> / {pagination.totalPages})
