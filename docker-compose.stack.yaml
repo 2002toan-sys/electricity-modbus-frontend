@@ -30,7 +30,7 @@ services:
         condition: any
 
   frontend:
-    image: nguyenvietanh10326/hotel-modbus-frontend:v12.3
+    image: nguyenvietanh10326/hotel-modbus-frontend:v12.4
     ports:
       - "3001:3001"
     restart: unless-stopped
