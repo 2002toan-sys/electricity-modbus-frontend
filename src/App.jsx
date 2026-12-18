@@ -16,6 +16,7 @@ import useRoomData from './features/dashboard/hooks/useRoomData';
 import useSocketConnection from './features/dashboard/hooks/useSocketConnection';
 import useAuthSession from './features/auth/hooks/useAuthSession';
 import { getSavedUser } from './features/auth/utils/session';
+import { socketUrl } from './config/runtime';
 
 const api = realApi;
 
