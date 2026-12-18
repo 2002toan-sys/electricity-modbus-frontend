@@ -20,13 +20,15 @@ const useRoomSelection = (rooms) => {
 
   const toggleAllActiveRooms = useCallback((checked) => {
     setSelectedRooms((current) => {
-      const activeRoomNumbers = activeRooms.map((room) => room.room_number);
+      const activeRoomNumbers = rooms
+        .filter((room) => Number(room.is_active))
+        .map((room) => room.room_number);
       if (checked) {
         return [...new Set([...current, ...activeRoomNumbers])];
       }
       return current.filter((roomNumber) => !activeRoomNumbers.includes(roomNumber));
     });
-  }, [activeRooms]);
+  }, [rooms]);
 
   return {
     selectedRooms,
