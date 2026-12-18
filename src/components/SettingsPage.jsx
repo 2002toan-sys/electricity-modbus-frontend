@@ -464,6 +464,7 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
         />
 
         <GeneralSettingsPanel
+          activeTab={activeTab}
           settingsError={settingsError}
           loadSettings={loadSettings}
           settingsLoading={settingsLoading}
