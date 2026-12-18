@@ -1,11 +1,11 @@
-import { API_BASE } from './shared';
+import { API_BASE, readJsonResponse } from './shared';
 
 export function createMonitorApi() {
   return {
     async getRoomStates() {
       const response = await fetch(API_BASE + '/monitor/rooms', { headers: this.getHeaders() });
       if (response.status === 401) { this.handleAuthError(); throw new Error('Unauthorized'); }
-      const rooms = await (await import('./shared')).readJsonResponse(response, 'Failed to fetch rooms');
+      const rooms = await readJsonResponse(response, 'Failed to fetch rooms');
       if (!Array.isArray(rooms)) throw new Error('Invalid room list response: expected an array.');
       return rooms;
     },
