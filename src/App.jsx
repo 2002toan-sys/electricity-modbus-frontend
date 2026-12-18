@@ -14,19 +14,9 @@ import SettingsPage from './components/SettingsPage';
 import ChangePasswordPage from './components/ChangePasswordPage';
 import { socketUrl } from './config/runtime';
 import { mergeLatestSocketState, normalizeRoomList } from './features/dashboard/utils/roomState';
+import { getSavedUser } from './features/auth/utils/session';
 
 const api = realApi;
-
-function getSavedUser() {
-  try {
-    const savedUser = localStorage.getItem('user');
-    return savedUser ? JSON.parse(savedUser) : null;
-  } catch (error) {
-    console.error('Unable to read saved user:', error);
-    localStorage.removeItem('user');
-    return null;
-  }
-}
 
 // ========================= Component chính =========================
 function App() {
@@ -242,7 +232,7 @@ function App() {
     } finally {
       setLoading(false);
     }
-  }, [normalizeRoomList]);
+  }, [normalizeRooms]);
 
   const refreshRooms = useCallback(async () => {
     try {
