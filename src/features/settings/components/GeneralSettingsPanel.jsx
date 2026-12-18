@@ -17,7 +17,8 @@ const GeneralSettingsPanel = ({
   handleTestTelegram,
   savingSettings,
 }) => (
-        {activeTab === 'general' && (
+  <>
+    {activeTab === 'general' && (
           <div className="w-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   {settingsError && (
                     <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -382,7 +383,8 @@ const GeneralSettingsPanel = ({
                     </fieldset>
                   </form>
           </div>
-        )}
+    )}
+  </>
 );
 
 export default GeneralSettingsPanel;
