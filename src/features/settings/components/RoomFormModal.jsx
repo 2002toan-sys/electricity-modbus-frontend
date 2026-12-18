@@ -1,6 +1,6 @@
 import React from 'react';
 import { Loader2, Save, X } from 'lucide-react';
-import { FIELD_CONFIG } from './constants';
+import { FIELD_CONFIG } from '../constants';
 
 export default function RoomFormModal({ open, editingRoom, copyingRoom, form, setForm, closeForm, handleSave, saving }) {
   return (
