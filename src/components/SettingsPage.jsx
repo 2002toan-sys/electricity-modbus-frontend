@@ -12,6 +12,7 @@ import PlcManagementPanel from '../features/settings/components/PlcManagementPan
 import GeneralSettingsPanel from '../features/settings/components/GeneralSettingsPanel';
 import { buildRoomPayload, buildPlcPayload } from '../features/settings/utils/settingsPayload';
 import useGeneralSettingsActions from '../features/settings/hooks/useGeneralSettingsActions';
+import useRoomSelection from '../features/settings/hooks/useRoomSelection';
 
 const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = false }) => {
   const [activeTab, setActiveTab] = useState('rooms');
@@ -31,10 +32,20 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [editingRoom, setEditingRoom] = useState(null);
   const [copyingRoom, setCopyingRoom] = useState(null);
   const [form, setForm] = useState(EMPTY_ROOM);
-  const [selectedRooms, setSelectedRooms] = useState([]);
   const [deletingRooms, setDeletingRooms] = useState(false);
   const [editingPlc, setEditingPlc] = useState(null);
   const [plcForm, setPlcForm] = useState(null);
+
+  const {
+    selectedRooms,
+    setSelectedRooms,
+    activeRooms,
+    selectedActiveRoomCount,
+    allActiveRoomsSelected,
+    toggleRoomSelection,
+    toggleAllActiveRooms,
+  } = useRoomSelection(rooms);
+
 
   const { loadRooms, loadPlcs, loadSettings } = useSettingsData({
     api,
@@ -148,31 +159,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
     } catch (deleteError) {
       toast.error(deleteError.message || 'Không thể vô hiệu hóa phòng');
     }
-  };
-
-  const activeRooms = rooms.filter((room) => Number(room.is_active));
-  const selectedActiveRoomCount = activeRooms.filter((room) => (
-    selectedRooms.includes(room.room_number)
-  )).length;
-  const allActiveRoomsSelected = activeRooms.length > 0 &&
-    activeRooms.every((room) => selectedRooms.includes(room.room_number));
-
-  const toggleRoomSelection = (roomNumber) => {
-    setSelectedRooms((current) => (
-      current.includes(roomNumber)
-        ? current.filter((selected) => selected !== roomNumber)
-        : [...current, roomNumber]
-    ));
-  };
-
-  const toggleAllActiveRooms = (checked) => {
-    setSelectedRooms((current) => {
-      const activeRoomNumbers = activeRooms.map((room) => room.room_number);
-      if (checked) {
-        return [...new Set([...current, ...activeRoomNumbers])];
-      }
-      return current.filter((roomNumber) => !activeRoomNumbers.includes(roomNumber));
-    });
   };
 
   const handleDeleteSelectedRooms = async () => {
