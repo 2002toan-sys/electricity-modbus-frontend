@@ -3,7 +3,7 @@ import { Bell, Loader2, Plus, RefreshCw, Server, Settings, Trash2, Users } from 
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import UserManagementPage from './UserManagementPage';
-import { EMPTY_ROOM } from '../features/settings/constants';
+import { EMPTY_ROOM, EMPTY_SETTINGS } from '../features/settings/constants';
 import useSettingsData from '../features/settings/hooks/useSettingsData';
 import RoomFormModal from '../features/settings/components/RoomFormModal';
 import RoomManagementPanel from '../features/settings/components/RoomManagementPanel';
