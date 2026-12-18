@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, Copy, Loader2, Pencil, Plus, Power, RefreshCw, Save, Send, Server, Settings, Trash2, Users, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import UserManagementPage from './UserManagementPage';
 import { ROOM_STATES, STATE_TRANSITION_DESCRIPTIONS } from '../utils/constants';
 import { EMPTY_ROOM, FIELD_CONFIG, PLC_FIELDS, EMPTY_PLC, EMPTY_SETTINGS } from '../features/settings/constants';
+import useSettingsData from '../features/settings/hooks/useSettingsData';
 
 const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = false }) => {
   const [activeTab, setActiveTab] = useState('rooms');
@@ -32,53 +33,20 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [editingPlc, setEditingPlc] = useState(null);
   const [plcForm, setPlcForm] = useState(null);
 
-  const loadRooms = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await api.getRoomsConfig();
-      setRooms(data);
-      setSelectedRooms((current) => current.filter((roomNumber) => (
-        data.some((room) => room.room_number === roomNumber && Number(room.is_active))
-      )));
-    } catch (loadError) {
-      setError(loadError.message || 'Không thể tải cấu hình phòng');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadPlcs = useCallback(async () => {
-    setPlcLoading(true);
-    setPlcError('');
-    try {
-      setPlcs(await api.getPlcsConfig());
-    } catch (loadError) {
-      setPlcError(loadError.message || 'Không thể tải cấu hình PLC');
-    } finally {
-      setPlcLoading(false);
-    }
-  }, []);
-
-  const loadSettings = useCallback(async () => {
-    setSettingsLoading(true);
-    setSettingsError('');
-    try {
-      const currentSettings = await api.getSystemSettings();
-      setSettings({
-        ...EMPTY_SETTINGS,
-        ...currentSettings,
-        cors_origins: (currentSettings.cors_origins || []).join('\n'),
-        telegram_bot_token: '',
-        email_password: '',
-      });
-      setSettingsLoaded(true);
-    } catch (loadError) {
-      setSettingsError(loadError.message || 'Không thể tải cấu hình hệ thống');
-    } finally {
-      setSettingsLoading(false);
-    }
-  }, []);
+  const { loadRooms, loadPlcs, loadSettings } = useSettingsData({
+    api,
+    setRooms,
+    setSelectedRooms,
+    setPlcs,
+    setSettings,
+    setSettingsLoaded,
+    setLoading,
+    setPlcLoading,
+    setSettingsLoading,
+    setError,
+    setPlcError,
+    setSettingsError,
+  });
 
   useEffect(() => {
     loadRooms();
