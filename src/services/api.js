@@ -4,14 +4,15 @@ import { createRelayApi } from './api/relayApi';
 import { createNotificationsApi } from './api/notificationsApi';
 import { createConfigurationApi } from './api/configurationApi';
 
-// Backward-compatible singleton facade; domain methods retain the existing this-based API.
+// Compose domain APIs through explicit dependencies instead of relying on method-bound this.
+const authApi = createAuthApi();
+const configurationApi = createConfigurationApi(authApi);
 const api = {
-  _accessToken: null,
-  ...createAuthApi(),
-  ...createMonitorApi(),
-  ...createRelayApi(),
-  ...createNotificationsApi(),
-  ...createConfigurationApi(),
+  ...authApi,
+  ...configurationApi,
+  ...createMonitorApi({ ...authApi, requestRoomConfig: configurationApi.requestRoomConfig }),
+  ...createRelayApi({ ...authApi, requestRoomConfig: configurationApi.requestRoomConfig }),
+  ...createNotificationsApi(authApi),
 };
 
 export default api;
