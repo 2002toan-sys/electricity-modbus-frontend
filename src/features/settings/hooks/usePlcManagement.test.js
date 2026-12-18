@@ -13,6 +13,7 @@ describe('usePlcManagement', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(window, 'confirm');
     api = {
       createPlc: vi.fn(),
       updatePlc: vi.fn(),
