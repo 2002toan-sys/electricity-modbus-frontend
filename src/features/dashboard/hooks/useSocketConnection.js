@@ -183,11 +183,23 @@ export default function useSocketConnection({
       if (wsRef.current === socket) wsRef.current = null;
     };
   }, [
+    api,
+    socketUrl,
     user,
     authChecking,
     authCheckFailed,
+    wsRef,
+    roomsRef,
+    socketRoomStatesRef,
+    activePageRef,
+    setConnected,
+    setReconnecting,
+    setUser,
+    setRooms,
+    setRoomsLoadError,
+    setNotifications,
     updatePlcStatuses,
     loadRooms,
-    mergeSocketState
+    mergeSocketState,
   ]);
 }
