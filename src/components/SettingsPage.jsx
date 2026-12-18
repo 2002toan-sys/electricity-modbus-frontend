@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Loader2, Pencil, Plus, Power, RefreshCw, Save, Send, Server, Settings, Trash2, Users } from 'lucide-react';
+import { Bell, Loader2, Plus, RefreshCw, Server, Settings, Trash2, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import UserManagementPage from './UserManagementPage';
-import { ROOM_STATES, STATE_TRANSITION_DESCRIPTIONS } from '../utils/constants';
 import { EMPTY_ROOM, EMPTY_PLC, EMPTY_SETTINGS } from '../features/settings/constants';
 import useSettingsData from '../features/settings/hooks/useSettingsData';
 import RoomFormModal from '../features/settings/components/RoomFormModal';
