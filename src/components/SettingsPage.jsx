@@ -3,14 +3,15 @@ import { Bell, Loader2, Plus, RefreshCw, Server, Settings, Trash2, Users } from 
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import UserManagementPage from './UserManagementPage';
-import { EMPTY_ROOM, EMPTY_PLC, EMPTY_SETTINGS } from '../features/settings/constants';
+import { EMPTY_ROOM, EMPTY_PLC } from '../features/settings/constants';
 import useSettingsData from '../features/settings/hooks/useSettingsData';
 import RoomFormModal from '../features/settings/components/RoomFormModal';
 import RoomManagementPanel from '../features/settings/components/RoomManagementPanel';
 import PlcFormModal from '../features/settings/components/PlcFormModal';
 import PlcManagementPanel from '../features/settings/components/PlcManagementPanel';
 import GeneralSettingsPanel from '../features/settings/components/GeneralSettingsPanel';
-import { buildRoomPayload, buildPlcPayload, buildSystemSettingsPayload } from '../features/settings/utils/settingsPayload';
+import { buildRoomPayload, buildPlcPayload } from '../features/settings/utils/settingsPayload';
+import useGeneralSettingsActions from '../features/settings/hooks/useGeneralSettingsActions';
 
 const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = false }) => {
   const [activeTab, setActiveTab] = useState('rooms');
@@ -23,9 +24,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingPlc, setSavingPlc] = useState(false);
-  const [savingSettings, setSavingSettings] = useState(false);
-  const [testingTelegram, setTestingTelegram] = useState(false);
-  const [restoringRelays, setRestoringRelays] = useState(false);
   const [error, setError] = useState('');
   const [plcError, setPlcError] = useState('');
   const [settingsError, setSettingsError] = useState('');
@@ -52,6 +50,15 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
     setPlcError,
     setSettingsError,
   });
+
+  const {
+    savingSettings,
+    testingTelegram,
+    restoringRelays,
+    handleSaveSettings,
+    handleTestTelegram,
+    handleRestoreSavedRelays,
+  } = useGeneralSettingsActions({ api, settings, setSettings });
 
   useEffect(() => {
     loadRooms();
@@ -267,61 +274,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
       toast.error(deleteError.message || 'Không thể xóa cấu hình PLC');
     } finally {
       setSavingPlc(false);
-    }
-  };
-
-  const handleSaveSettings = async (event) => {
-    event.preventDefault();
-    setSavingSettings(true);
-    try {
-      const payload = buildSystemSettingsPayload(settings);
-
-      const result = await api.updateSystemSettings(payload);
-      setSettings({
-        ...EMPTY_SETTINGS,
-        ...result.settings,
-        cors_origins: (result.settings.cors_origins || []).join('\n'),
-        telegram_bot_token: '',
-        email_password: '',
-      });
-      toast.success(result.restartRequired
-        ? 'Đã lưu cấu hình. Cần khởi động lại backend để áp dụng cổng, keep-alive hoặc rate limit mới.'
-        : 'Đã lưu cấu hình hệ thống');
-    } catch (saveError) {
-      toast.error(saveError.message || 'Không thể lưu cấu hình hệ thống');
-    } finally {
-      setSavingSettings(false);
-    }
-  };
-
-  const handleTestTelegram = async () => {
-    setTestingTelegram(true);
-    try {
-      const result = await api.testTelegram();
-      toast.success(result.message || 'Đã gửi tin nhắn kiểm tra Telegram');
-    } catch (testError) {
-      toast.error(testError.message || 'Không thể gửi tin nhắn kiểm tra Telegram');
-    } finally {
-      setTestingTelegram(false);
-    }
-  };
-
-  const handleRestoreSavedRelays = async () => {
-    if (!window.confirm('Khôi phục ngay relay A (Main) và B (Sub) theo trạng thái đã lưu của từng phòng?')) {
-      return;
-    }
-
-    setRestoringRelays(true);
-    try {
-      const result = await api.restoreSavedRelays();
-      const message =
-        `Đã khôi phục ${result.restored.length} relay; bỏ qua ${result.skipped.length} relay`;
-      if (result.skipped.length > 0) toast.error(message);
-      else toast.success(message);
-    } catch (restoreError) {
-      toast.error(restoreError.message || 'Không thể khôi phục trạng thái relay đã lưu');
-    } finally {
-      setRestoringRelays(false);
     }
   };
 
