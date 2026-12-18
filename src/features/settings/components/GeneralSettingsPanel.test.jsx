@@ -32,7 +32,7 @@ describe('GeneralSettingsPanel', () => {
     render(<GeneralSettingsPanel {...props} />);
 
     expect(screen.getByText('Chu kỳ đọc PLC (ms)')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
+    fireEvent.submit(screen.getByRole('button', { name: 'Lưu cấu hình' }).closest('form'));
 
     expect(props.handleSaveSettings).toHaveBeenCalledTimes(1);
   });
