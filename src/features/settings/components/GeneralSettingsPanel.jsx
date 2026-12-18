@@ -3,6 +3,7 @@ import { Loader2, Power, Save, Send } from 'lucide-react';
 import { ROOM_STATES, STATE_TRANSITION_DESCRIPTIONS } from '../../../utils/constants';
 
 const GeneralSettingsPanel = ({
+  activeTab,
   settingsError,
   loadSettings,
   settingsLoading,
