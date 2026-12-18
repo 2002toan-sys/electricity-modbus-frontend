@@ -14,6 +14,7 @@ import SettingsPage from './components/SettingsPage';
 import ChangePasswordPage from './components/ChangePasswordPage';
 import { socketUrl } from './config/runtime';
 import { mergeLatestSocketState, normalizeRoomList } from './features/dashboard/utils/roomState';
+import { buildRoomStatePatches, isIncomingSocketPatchNewer } from './features/dashboard/utils/socketState';
 import { getSavedUser } from './features/auth/utils/session';
 
 const api = realApi;
@@ -322,36 +323,9 @@ function App() {
     });
 
     socket.on('roomStateUpdate', (data) => {
-      const roomStates = data?.roomStates || {};
-      const coilStates = data?.coilStates || {};
-      const roomKeys = new Set([...Object.keys(roomStates), ...Object.keys(coilStates)]);
-
-      roomKeys.forEach((roomKey) => {
-        const remoteRoomState = roomStates[roomKey];
-        const remoteCoilState = coilStates[roomKey];
+      buildRoomStatePatches(data).forEach((patch, roomKey) => {
         const previous = socketRoomStatesRef.current.get(roomKey) || {};
-        const patch = {};
-
-        if (remoteRoomState?.state !== undefined) patch.state = remoteRoomState.state;
-        if (remoteRoomState?.stateName !== undefined) patch.stateName = remoteRoomState.stateName;
-        if (remoteRoomState?.x_input !== undefined) patch.x_input = remoteRoomState.x_input;
-        const mainStatus = remoteRoomState?.y_output_main ?? remoteCoilState?.y_output_main;
-        const subStatus = remoteRoomState?.y_output_sub ?? remoteCoilState?.y_output_sub;
-        if (mainStatus !== undefined) patch.mainStatus = mainStatus;
-        if (subStatus !== undefined) patch.subStatus = subStatus;
-        const timestamp = remoteRoomState?.timestamp ?? remoteCoilState?.timestamp;
-        if (timestamp !== undefined) patch.timestamp = timestamp;
-
-        const previousTimestamp = Date.parse(previous.timestamp);
-        const incomingTimestamp = Date.parse(patch.timestamp);
-        if (
-          Number.isFinite(previousTimestamp) &&
-          Number.isFinite(incomingTimestamp) &&
-          incomingTimestamp < previousTimestamp
-        ) {
-          return;
-        }
-
+        if (!isIncomingSocketPatchNewer(previous, patch)) return;
         socketRoomStatesRef.current.set(roomKey, { ...previous, ...patch });
       });
 
