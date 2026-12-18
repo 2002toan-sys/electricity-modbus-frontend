@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { EMPTY_SETTINGS } from './constants';
+import { EMPTY_SETTINGS } from '../constants';
 
 export default function useSettingsData({ api, setRooms, setSelectedRooms, setPlcs, setSettings, setSettingsLoaded, setLoading, setPlcLoading, setSettingsLoading, setError, setPlcError, setSettingsError }) {
   const loadRooms = useCallback(async () => {
@@ -16,7 +16,7 @@ export default function useSettingsData({ api, setRooms, setSelectedRooms, setPl
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [api, setLoading, setError, setRooms, setSelectedRooms]);
 
   const loadPlcs = useCallback(async () => {
     setPlcLoading(true);
@@ -28,7 +28,7 @@ export default function useSettingsData({ api, setRooms, setSelectedRooms, setPl
     } finally {
       setPlcLoading(false);
     }
-  }, []);
+  }, [api, setPlcLoading, setPlcError, setPlcs]);
 
   const loadSettings = useCallback(async () => {
     setSettingsLoading(true);
@@ -48,7 +48,7 @@ export default function useSettingsData({ api, setRooms, setSelectedRooms, setPl
     } finally {
       setSettingsLoading(false);
     }
-  }, []);
+  }, [api, setSettingsLoading, setSettingsError, setSettings, setSettingsLoaded]);
 
   return { loadRooms, loadPlcs, loadSettings };
 }
