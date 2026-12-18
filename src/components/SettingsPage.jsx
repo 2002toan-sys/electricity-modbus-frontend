@@ -3,16 +3,17 @@ import { Bell, Loader2, Plus, RefreshCw, Server, Settings, Trash2, Users } from 
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import UserManagementPage from './UserManagementPage';
-import { EMPTY_ROOM, EMPTY_PLC } from '../features/settings/constants';
+import { EMPTY_ROOM } from '../features/settings/constants';
 import useSettingsData from '../features/settings/hooks/useSettingsData';
 import RoomFormModal from '../features/settings/components/RoomFormModal';
 import RoomManagementPanel from '../features/settings/components/RoomManagementPanel';
 import PlcFormModal from '../features/settings/components/PlcFormModal';
 import PlcManagementPanel from '../features/settings/components/PlcManagementPanel';
 import GeneralSettingsPanel from '../features/settings/components/GeneralSettingsPanel';
-import { buildRoomPayload, buildPlcPayload } from '../features/settings/utils/settingsPayload';
+import { buildRoomPayload } from '../features/settings/utils/settingsPayload';
 import useGeneralSettingsActions from '../features/settings/hooks/useGeneralSettingsActions';
 import useRoomSelection from '../features/settings/hooks/useRoomSelection';
+import usePlcManagement from '../features/settings/hooks/usePlcManagement';
 
 const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = false }) => {
   const [activeTab, setActiveTab] = useState('rooms');
@@ -24,7 +25,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [plcLoading, setPlcLoading] = useState(true);
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [savingPlc, setSavingPlc] = useState(false);
   const [error, setError] = useState('');
   const [plcError, setPlcError] = useState('');
   const [settingsError, setSettingsError] = useState('');
@@ -33,8 +33,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [copyingRoom, setCopyingRoom] = useState(null);
   const [form, setForm] = useState(EMPTY_ROOM);
   const [deletingRooms, setDeletingRooms] = useState(false);
-  const [editingPlc, setEditingPlc] = useState(null);
-  const [plcForm, setPlcForm] = useState(null);
 
   const {
     selectedRooms,
@@ -70,6 +68,19 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
     handleTestTelegram,
     handleRestoreSavedRelays,
   } = useGeneralSettingsActions({ api, settings, setSettings });
+
+  const {
+    savingPlc,
+    editingPlc,
+    plcForm,
+    setPlcForm,
+    openPlcForm,
+    openCreatePlcForm,
+    closePlcForm,
+    handleSavePlc,
+    handleDeletePlc,
+  } = usePlcManagement({ api, rooms, loadPlcs });
+
 
   useEffect(() => {
     loadRooms();
@@ -196,70 +207,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
       }
     } finally {
       setDeletingRooms(false);
-    }
-  };
-
-  const openPlcForm = (plc) => {
-    setEditingPlc(plc.floor);
-    setPlcForm({
-      floor: plc.floor,
-      ip: plc.ip,
-      port: plc.port,
-      slave_id: plc.slave_id,
-      timeout: plc.timeout,
-      start_address: plc.start_address,
-      register_count: plc.register_count,
-    });
-  };
-
-  const openCreatePlcForm = () => {
-    setEditingPlc(null);
-    setPlcForm({ ...EMPTY_PLC });
-  };
-
-  const closePlcForm = () => {
-    setEditingPlc(null);
-    setPlcForm(null);
-  };
-
-  const handleSavePlc = async (event) => {
-    event.preventDefault();
-    setSavingPlc(true);
-    try {
-      const payload = buildPlcPayload(plcForm);
-      if (editingPlc === null) {
-        await api.createPlc(payload);
-        toast.success(`Đã thêm PLC tầng ${payload.floor}; đang kết nối`);
-      } else {
-        await api.updatePlc(editingPlc, payload);
-        toast.success(`Đã lưu PLC tầng ${editingPlc}; đang kết nối lại`);
-      }
-      closePlcForm();
-      await loadPlcs();
-    } catch (saveError) {
-      toast.error(saveError.message || 'Không thể lưu cấu hình PLC');
-    } finally {
-      setSavingPlc(false);
-    }
-  };
-
-  const handleDeletePlc = async (plc) => {
-    const hasRooms = rooms.some((room) => Number(room.floor) === Number(plc.floor));
-    if (hasRooms) {
-      toast.error(`Không thể xóa PLC tầng ${plc.floor} vì tầng này vẫn còn phòng`);
-      return;
-    }
-    if (!window.confirm(`Xóa cấu hình PLC tầng ${plc.floor}?`)) return;
-
-    setSavingPlc(true);
-    try {
-      await api.deletePlc(plc.floor);
-      toast.success(`Đã xóa PLC tầng ${plc.floor}`);
-      await loadPlcs();
-    } catch (deleteError) {
-      toast.error(deleteError.message || 'Không thể xóa cấu hình PLC');
-    } finally {
-      setSavingPlc(false);
     }
   };
 
