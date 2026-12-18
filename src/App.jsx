@@ -13,7 +13,8 @@ import GuidePage from './components/GuidePage';
 import SettingsPage from './components/SettingsPage';
 import ChangePasswordPage from './components/ChangePasswordPage';
 import { socketUrl } from './config/runtime';
-import { mergeLatestSocketState, normalizeRoomList } from './features/dashboard/utils/roomState';
+import { mergeLatestSocketState } from './features/dashboard/utils/roomState';
+import useRoomData from './features/dashboard/hooks/useRoomData';
 import { buildRoomStatePatches, isIncomingSocketPatchNewer } from './features/dashboard/utils/socketState';
 import { getSavedUser } from './features/auth/utils/session';
 
@@ -213,40 +214,14 @@ function App() {
     []
   );
 
-  const normalizeRooms = useCallback(
-    (data) => normalizeRoomList(data, socketRoomStatesRef.current),
-    []
-  );
-
-  const loadRooms = useCallback(async () => {
-    if (roomsRef.current.length === 0) setLoading(true);
-    try {
-      const data = await api.getRoomStates();
-      setRooms(normalizeRooms(data));
-      setRoomsLoadError('');
-      return true;
-    } catch (error) {
-      console.error('Lỗi tải dữ liệu:', error);
-      setRoomsLoadError(error.message || 'Không thể tải dữ liệu phòng.');
-      toast.error('Không thể tải dữ liệu phòng.');
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [normalizeRooms]);
-
-  const refreshRooms = useCallback(async () => {
-    try {
-      const data = await api.getRoomStates();
-      const nextRooms = normalizeRooms(data);
-      setRooms(nextRooms);
-      setRoomsLoadError('');
-      return nextRooms;
-    } catch (error) {
-      setRoomsLoadError(error.message || 'Không thể tải dữ liệu phòng.');
-      throw error;
-    }
-  }, [normalizeRoomList]);
+  const { loadRooms, refreshRooms } = useRoomData({
+    api,
+    roomsRef,
+    socketRoomStatesRef,
+    setRooms,
+    setLoading,
+    setRoomsLoadError,
+  });
 
   useEffect(() => {
     if (!user || authChecking || authCheckFailed) {
