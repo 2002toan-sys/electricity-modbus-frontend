@@ -52,7 +52,7 @@ export default function useAuthSession({
     return () => {
       active = false;
     };
-  }, []);
+  }, [api, setUser, setAuthInitialized]);
 
   useEffect(() => {
     if (!authInitialized) return undefined;
@@ -128,7 +128,7 @@ export default function useAuthSession({
       window.removeEventListener('focus', handleWindowFocus);
       document.removeEventListener('visibilitychange', handleWindowFocus);
     };
-  }, [user, authRetry, authInitialized]);
+  }, [api, user, authRetry, authInitialized, wsRef, setUser, setAuthChecking, setAuthCheckFailed, setAuthCheckError]);
 
   useEffect(() => {
     if (!user || authChecking || authCheckFailed) return undefined;
@@ -170,5 +170,5 @@ export default function useAuthSession({
         window.removeEventListener(eventName, handleActivity);
       });
     };
-  }, [user, authChecking, authCheckFailed]);
+  }, [api, user, authChecking, authCheckFailed, lastActivitySignalRef, wsRef, setUser, setRooms, setRoomsLoadError, setConnected, setReconnecting, socketRoomStatesRef, setNotifications]);
 }
