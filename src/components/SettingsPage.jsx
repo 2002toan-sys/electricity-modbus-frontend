@@ -23,7 +23,6 @@ const SettingsPage = ({ onRoomsChanged, plcStatuses = {}, allPlcsConnected = fal
   const [loading, setLoading] = useState(true);
   const [plcLoading, setPlcLoading] = useState(true);
   const [settingsLoading, setSettingsLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [plcError, setPlcError] = useState('');
   const [settingsError, setSettingsError] = useState('');
