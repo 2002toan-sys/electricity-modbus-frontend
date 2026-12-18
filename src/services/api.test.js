@@ -52,32 +52,46 @@ describe('verifyToken', () => {
   });
 
   test('refreshes the access token before it expires', async () => {
-    api.setAccessToken('expiring-access-token');
-    vi.spyOn(api, 'getAccessTokenExpirationTime').mockReturnValue(Date.now() + 60_000);
-    vi.spyOn(api, 'refreshSession').mockImplementation(async () => {
-      api.setAccessToken('renewed-access-token');
-      return {
-        accessToken: 'renewed-access-token',
-        user: { username: 'admin', role: 'admin' },
-      };
-    });
-    vi.spyOn(global, 'fetch').mockResolvedValue({
-      status: 200,
-      ok: true,
-      headers: { get: vi.fn().mockReturnValue('application/json') },
-      json: vi.fn().mockResolvedValue({
-        success: true,
-        user: { username: 'admin', role: 'admin' },
-      }),
-    });
+    const expiresAt = Math.floor((Date.now() + 60_000) / 1000);
+    const payload = btoa(JSON.stringify({ exp: expiresAt }))
+      .replace(/=/g, '')
+      .replaceAll('+', '-')
+      .replaceAll('/', '_');
+    api.setAccessToken('header.' + payload + '.signature');
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: vi.fn().mockResolvedValue({
+          accessToken: 'renewed-access-token',
+          user: { username: 'admin', role: 'admin' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        headers: { get: vi.fn().mockReturnValue('application/json') },
+        json: vi.fn().mockResolvedValue({
+          success: true,
+          user: { username: 'admin', role: 'admin' },
+        }),
+      });
 
     await expect(api.verifyToken()).resolves.toEqual({
       authenticated: true,
       user: { username: 'admin', role: 'admin' },
     });
 
-    expect(api.refreshSession).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith(
+    expect(fetch).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('/auth/refresh'),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+      })
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
       expect.stringContaining('/auth/me'),
       expect.objectContaining({
         headers: {
@@ -87,6 +101,7 @@ describe('verifyToken', () => {
         credentials: 'include',
       })
     );
+    expect(api.getAccessToken()).toBe('renewed-access-token');
   });
 });
 
