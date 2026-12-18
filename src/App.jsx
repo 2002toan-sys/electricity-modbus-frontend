@@ -13,6 +13,7 @@ import GuidePage from './components/GuidePage';
 import SettingsPage from './components/SettingsPage';
 import ChangePasswordPage from './components/ChangePasswordPage';
 import { socketUrl } from './config/runtime';
+import { mergeLatestSocketState, normalizeRoomList } from './features/dashboard/utils/roomState';
 
 const api = realApi;
 
@@ -216,39 +217,21 @@ function App() {
     })));
   }, []);
 
-  const mergeLatestSocketState = useCallback((room) => {
-    const socketState = socketRoomStatesRef.current.get(String(room.room));
-    if (!socketState) return room;
+  const mergeSocketState = useCallback(
+    (room) => mergeLatestSocketState(room, socketRoomStatesRef.current),
+    []
+  );
 
-    const socketTimestamp = Date.parse(socketState.timestamp);
-    const roomTimestamp = Date.parse(room.timestamp);
-    if (
-      Number.isFinite(socketTimestamp) &&
-      Number.isFinite(roomTimestamp) &&
-      socketTimestamp < roomTimestamp
-    ) {
-      return room;
-    }
-    return { ...room, ...socketState };
-  }, []);
-
-  const normalizeRoomList = useCallback((data) => {
-    if (!Array.isArray(data)) {
-      throw new Error('Backend trả về danh sách phòng không hợp lệ.');
-    }
-    return data
-      .filter((room) => Number(room.show_in_ui ?? 1) === 1)
-      .sort((a, b) => (
-        Number(a.floor) - Number(b.floor) || Number(a.room) - Number(b.room)
-      ))
-      .map(mergeLatestSocketState);
-  }, [mergeLatestSocketState]);
+  const normalizeRooms = useCallback(
+    (data) => normalizeRoomList(data, socketRoomStatesRef.current),
+    []
+  );
 
   const loadRooms = useCallback(async () => {
     if (roomsRef.current.length === 0) setLoading(true);
     try {
       const data = await api.getRoomStates();
-      setRooms(normalizeRoomList(data));
+      setRooms(normalizeRooms(data));
       setRoomsLoadError('');
       return true;
     } catch (error) {
@@ -264,7 +247,7 @@ function App() {
   const refreshRooms = useCallback(async () => {
     try {
       const data = await api.getRoomStates();
-      const nextRooms = normalizeRoomList(data);
+      const nextRooms = normalizeRooms(data);
       setRooms(nextRooms);
       setRoomsLoadError('');
       return nextRooms;
@@ -382,7 +365,7 @@ function App() {
         socketRoomStatesRef.current.set(roomKey, { ...previous, ...patch });
       });
 
-      setRooms((previousRooms) => previousRooms.map(mergeLatestSocketState));
+      setRooms((previousRooms) => previousRooms.map(mergeSocketState));
     });
 
     socket.on('plcStatus', (data) => {
