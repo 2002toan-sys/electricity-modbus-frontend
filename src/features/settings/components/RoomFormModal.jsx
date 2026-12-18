@@ -4,6 +4,7 @@ import { FIELD_CONFIG } from '../constants';
 
 export default function RoomFormModal({ open, editingRoom, copyingRoom, form, setForm, closeForm, handleSave, saving }) {
   return (
+    <>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
@@ -92,5 +93,6 @@ export default function RoomFormModal({ open, editingRoom, copyingRoom, form, se
           </div>
         </div>
       )}
+    </>
   );
 }
