@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Copy, Loader2, Pencil, Plus, Power, RefreshCw, Save, Send, Server, Settings, Trash2, Users } from 'lucide-react';
+import { Bell, Loader2, Pencil, Plus, Power, RefreshCw, Save, Send, Server, Settings, Trash2, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import UserManagementPage from './UserManagementPage';
