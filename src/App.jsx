@@ -493,7 +493,7 @@ function App() {
     authCheckFailed,
     updatePlcStatuses,
     loadRooms,
-    mergeLatestSocketState
+    mergeSocketState
   ]);
 
   // ===== Load danh sách phòng =====
