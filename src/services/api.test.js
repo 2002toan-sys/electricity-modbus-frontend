@@ -55,8 +55,8 @@ describe('verifyToken', () => {
     const expiresAt = Math.floor((Date.now() + 60_000) / 1000);
     const payload = btoa(JSON.stringify({ exp: expiresAt }))
       .replace(/=/g, '')
-      .replace(/\\+/g, '-')
-      .replace(/\\//g, '_');
+      .replaceAll('+', '-')
+      .replaceAll('/', '_');
     api.setAccessToken('header.' + payload + '.signature');
     vi.spyOn(global, 'fetch')
       .mockResolvedValueOnce({
