@@ -93,6 +93,7 @@ function App() {
     setRooms,
     setLoading,
     setRoomsLoadError,
+    enabled: Boolean(user && !authChecking && !authCheckFailed),
   });
 
   // Login / Logout
@@ -137,11 +138,6 @@ function App() {
     loadRooms,
     mergeSocketState,
   });
-
-  // ===== Load danh sách phòng =====
-  useEffect(() => {
-    if (user && !authChecking && !authCheckFailed) loadRooms();
-  }, [user, authChecking, authCheckFailed, loadRooms]);
 
   const { toggleMainRelay, toggleSubRelay } = useRelayControls({
     api,
