@@ -164,11 +164,16 @@ describe('useSocketConnection lifecycle', () => {
     const { unmount } = renderHook(() => useSocketConnection(props));
     const socket = socketMocks.socket;
 
-    act(() => socket.emit('disconnect', 'io server disconnect'));
+    await act(async () => {
+      socket.emit('disconnect', 'io server disconnect');
+      await Promise.resolve();
+    });
+    expect(props.api.refreshSession).toHaveBeenCalledTimes(1);
     unmount();
 
     await act(async () => {
       resolveSession({ user: { id: 'u2' } });
+      await Promise.resolve();
       await Promise.resolve();
     });
 
