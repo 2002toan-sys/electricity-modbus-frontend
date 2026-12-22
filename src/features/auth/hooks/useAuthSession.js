@@ -133,6 +133,7 @@ export default function useAuthSession({
   useEffect(() => {
     if (!user || authChecking || authCheckFailed) return undefined;
 
+    let active = true;
     const handleActivity = () => {
       if (document.visibilityState !== 'visible') return;
 
@@ -140,6 +141,7 @@ export default function useAuthSession({
       if (now - lastActivitySignalRef.current < 60000) return;
       lastActivitySignalRef.current = now;
       api.recordActivity().then((authenticated) => {
+        if (!active) return;
         if (!authenticated) {
           api.clearAccessToken();
           localStorage.removeItem('user');
@@ -156,7 +158,7 @@ export default function useAuthSession({
           wsRef.current.emit('auth-refresh', api.getAccessToken());
         }
       }).catch((error) => {
-        console.error('Unable to record user activity:', error);
+        if (active) console.error('Unable to record user activity:', error);
       });
     };
 
@@ -166,6 +168,7 @@ export default function useAuthSession({
     });
 
     return () => {
+      active = false;
       activityEvents.forEach((eventName) => {
         window.removeEventListener(eventName, handleActivity);
       });
