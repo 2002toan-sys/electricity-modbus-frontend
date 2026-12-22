@@ -110,22 +110,6 @@ function App() {
       .catch((error) => console.error('Error loading PLC status:', error));
   }, [user, authChecking, authCheckFailed, updatePlcStatuses]);
 
-  // Load notifications from backend when user logs in
-  useEffect(() => {
-    if (user && !authChecking && !authCheckFailed) loadNotifications();
-  }, [user, authChecking, authCheckFailed]);
-
-  const loadNotifications = async () => {
-    try {
-      const notifs = await api.getNotifications();
-      const sorted = notifs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-      setNotifications(sorted.slice(0, 100));
-    } catch (error) {
-      console.error('Error loading notifications:', error);
-      setNotifications([]);
-    }
-  };
-
   // Login / Logout
   const handleLoginSuccess = (userData) => {
     setUser(userData);
@@ -181,23 +165,13 @@ function App() {
     refreshRooms,
   });
 
-  const markAsRead = async (id) => {
-    try {
-      await api.updateNotificationReadStatus(id, true);
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
-    }
-  };
-
-  const clearAllNotifications = async () => {
-    try {
-      await api.clearAllNotifications();
-      setNotifications([]);
-    } catch (error) {
-      console.error('Error clearing notifications:', error);
-    }
-  };
+  const { markAsRead, clearAllNotifications } = useNotifications({
+    api,
+    user,
+    authChecking,
+    authCheckFailed,
+    setNotifications,
+  });
 
   // Request browser notification permission
   useEffect(() => {
