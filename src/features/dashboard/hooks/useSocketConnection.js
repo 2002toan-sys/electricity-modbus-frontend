@@ -29,11 +29,27 @@ export default function useSocketConnection({
   mergeSocketState,
 }) {
   useEffect(() => {
-    if (!user || authChecking || authCheckFailed) return;
+    if (!user || authChecking || authCheckFailed) return undefined;
 
     let active = true;
     let serverDisconnectRetryTimer;
-    // ---- Real Socket.IO ----
+    let sessionRecoveryPromise = null;
+
+    const clearServerDisconnectRetry = () => {
+      if (serverDisconnectRetryTimer !== undefined) {
+        window.clearTimeout(serverDisconnectRetryTimer);
+        serverDisconnectRetryTimer = undefined;
+      }
+    };
+
+    const scheduleServerDisconnectRetry = () => {
+      clearServerDisconnectRetry();
+      serverDisconnectRetryTimer = window.setTimeout(() => {
+        serverDisconnectRetryTimer = undefined;
+        if (active && !socket.connected) socket.connect();
+      }, 5000);
+    };
+
     const socket = io(socketUrl, {
       path: '/socket.io/',
       auth: (callback) => callback({ token: api.getAccessToken() }),
@@ -43,33 +59,32 @@ export default function useSocketConnection({
       reconnectionAttempts: Infinity,
     });
 
-    socket.on('connect', () => {
-      if (serverDisconnectRetryTimer) {
-        window.clearTimeout(serverDisconnectRetryTimer);
-        serverDisconnectRetryTimer = undefined;
-      }
+    const onConnect = () => {
+      if (!active) return;
+      clearServerDisconnectRetry();
       console.log('✓ Socket.IO connected');
       setConnected(true);
       setReconnecting(false);
-    });
+    };
 
-    socket.on('roomStateUpdate', (data) => {
+    const onRoomStateUpdate = (data) => {
+      if (!active) return;
       buildRoomStatePatches(data).forEach((patch, roomKey) => {
         const previous = socketRoomStatesRef.current.get(roomKey) || {};
         if (!isIncomingSocketPatchNewer(previous, patch)) return;
         socketRoomStatesRef.current.set(roomKey, { ...previous, ...patch });
       });
-
       setRooms((previousRooms) => previousRooms.map(mergeSocketState));
-    });
+    };
 
-    socket.on('plcStatus', (data) => {
-      updatePlcStatuses(data?.statuses);
-    });
+    const onPlcStatus = (data) => {
+      if (active) updatePlcStatuses(data?.statuses);
+    };
 
-    socket.on('state-changed', (notification) => {
+    const onStateChanged = (notification = {}) => {
+      if (!active) return;
       const displayMessage = notification.message || `Phòng ${notification.room}`;
-      const room = roomsRef.current.find((r) => r.room === notification.room);
+      const room = roomsRef.current.find((item) => item.room === notification.room);
       const stateName = room?.stateName || notification.stateName || 'Không xác định';
 
       const newNotification = {
@@ -81,9 +96,7 @@ export default function useSocketConnection({
         read: false,
       };
 
-      // Backend đã tự động lưu thông báo vào SQLite Database,
-      // Frontend không gọi api.saveNotification để tránh nhân bản dữ liệu khi nhiều tab mở.
-
+      // Backend persists notifications; do not duplicate writes from each browser tab.
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification('🏨 Thông báo trạng thái phòng', {
           body: displayMessage,
@@ -97,57 +110,70 @@ export default function useSocketConnection({
         toast(displayMessage, { icon: '🔔', duration: 4000 });
       }
 
-      setNotifications((prev) => {
-        const filtered = prev.filter((n) => n.id !== newNotification.id);
-        const updated = [newNotification, ...filtered];
-        return updated.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 100);
+      setNotifications((previous) => {
+        const filtered = previous.filter((item) => item.id !== newNotification.id);
+        return [newNotification, ...filtered]
+          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+          .slice(0, 100);
       });
-    });
+    };
 
-    socket.on('disconnect', (reason) => {
-      console.log('Socket.IO disconnected');
+    const recoverServerDisconnect = () => {
+      if (sessionRecoveryPromise) return sessionRecoveryPromise;
+
+      sessionRecoveryPromise = Promise.resolve()
+        .then(() => api.refreshSession())
+        .then((session) => {
+          if (!active) return;
+          if (!session) {
+            api.clearAccessToken();
+            localStorage.removeItem('user');
+            setUser(null);
+            setRooms([]);
+            setRoomsLoadError('');
+            setConnected(false);
+            setReconnecting(false);
+            socketRoomStatesRef.current.clear();
+            setNotifications([]);
+            return;
+          }
+
+          localStorage.setItem('user', JSON.stringify(session.user));
+          setUser(session.user);
+          socket.connect();
+        })
+        .catch((error) => {
+          if (!active) return;
+          console.error('Unable to restore the WebSocket session:', error);
+          scheduleServerDisconnectRetry();
+        })
+        .finally(() => {
+          sessionRecoveryPromise = null;
+        });
+
+      return sessionRecoveryPromise;
+    };
+
+    const onDisconnect = (reason) => {
+      if (!active) return;
+      console.log('Socket.IO disconnected:', reason);
       setConnected(false);
       setReconnecting(true);
 
-      if (reason !== 'io server disconnect') return;
+      // Socket.IO does not automatically reconnect after an explicit server disconnect.
+      if (reason === 'io server disconnect') recoverServerDisconnect();
+    };
 
-      api.refreshSession().then((session) => {
-        if (!active) return;
-        if (!session) {
-          api.clearAccessToken();
-          localStorage.removeItem('user');
-          setUser(null);
-          setRooms([]);
-          setRoomsLoadError('');
-          setConnected(false);
-          setReconnecting(true);
-          socketRoomStatesRef.current.clear();
-          setNotifications([]);
-          return;
-        }
-        localStorage.setItem('user', JSON.stringify(session.user));
-        setUser(session.user);
-        socket.connect();
-      }).catch((error) => {
-        console.error('Unable to restore the WebSocket session:', error);
-        if (serverDisconnectRetryTimer) {
-          window.clearTimeout(serverDisconnectRetryTimer);
-        }
-        serverDisconnectRetryTimer = window.setTimeout(() => {
-          if (active) socket.connect();
-        }, 5000);
-      });
-    });
-
-    socket.on('connect_error', (error) => {
+    const onConnectError = (error) => {
+      if (!active) return;
       console.error('Socket.IO connection failed:', error);
       setConnected(false);
       setReconnecting(true);
-    });
+    };
 
-    socket.on('error', (error) => {
-      console.error('Socket.IO error:', error);
-    });
+    const onSocketError = (error) => {
+      if (active) console.error('Socket.IO error:', error);
+    };
 
     const manager = socket.io;
     const onReconnectAttempt = () => {
@@ -166,20 +192,40 @@ export default function useSocketConnection({
       console.log('✓ Socket.IO reconnected');
       setConnected(true);
       setReconnecting(false);
-      loadRooms();
+      // Reconcile any state missed while the browser was offline.
+      void loadRooms();
     };
+
+    socket.on('connect', onConnect);
+    socket.on('roomStateUpdate', onRoomStateUpdate);
+    socket.on('plcStatus', onPlcStatus);
+    socket.on('state-changed', onStateChanged);
+    socket.on('disconnect', onDisconnect);
+    socket.on('connect_error', onConnectError);
+    socket.on('error', onSocketError);
     manager.on('reconnect_attempt', onReconnectAttempt);
     manager.on('reconnect_error', onReconnectError);
     manager.on('reconnect', onReconnect);
 
     wsRef.current = socket;
+
     return () => {
+      // Invalidate pending async recovery before closing the transport.
       active = false;
+      clearServerDisconnectRetry();
+
+      socket.off('connect', onConnect);
+      socket.off('roomStateUpdate', onRoomStateUpdate);
+      socket.off('plcStatus', onPlcStatus);
+      socket.off('state-changed', onStateChanged);
+      socket.off('disconnect', onDisconnect);
+      socket.off('connect_error', onConnectError);
+      socket.off('error', onSocketError);
       manager.off('reconnect_attempt', onReconnectAttempt);
       manager.off('reconnect_error', onReconnectError);
       manager.off('reconnect', onReconnect);
-      if (serverDisconnectRetryTimer) window.clearTimeout(serverDisconnectRetryTimer);
-      socket.close();
+
+      socket.disconnect();
       if (wsRef.current === socket) wsRef.current = null;
     };
   }, [
