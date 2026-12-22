@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { normalizeRoomList } from '../utils/roomState';
 
@@ -13,6 +13,7 @@ export default function useRoomData({
   setRooms,
   setLoading,
   setRoomsLoadError,
+  enabled = false,
 }) {
   const normalizeRooms = useCallback(
     (data) => normalizeRoomList(data, socketRoomStatesRef.current),
@@ -35,6 +36,10 @@ export default function useRoomData({
       setLoading(false);
     }
   }, [api, roomsRef, normalizeRooms, setRooms, setLoading, setRoomsLoadError]);
+
+  useEffect(() => {
+    if (enabled) void loadRooms();
+  }, [enabled, loadRooms]);
 
   const refreshRooms = useCallback(async () => {
     try {
