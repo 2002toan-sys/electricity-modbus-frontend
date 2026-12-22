@@ -1,16 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Menu, Building2 } from 'lucide-react';
-import { Toaster, toast } from 'react-hot-toast';
 
 import Login from './Login';
 import realApi from './services/api';
-import NotificationPanel from './components/NotificationPanel';
-import Sidebar from './components/Sidebar';
-import DashboardPage from './components/DashboardPage';
-import HistoryPage from './components/HistoryPage';
-import GuidePage from './components/GuidePage';
-import SettingsPage from './components/SettingsPage';
-import ChangePasswordPage from './components/ChangePasswordPage';
 import { mergeLatestSocketState } from './features/dashboard/utils/roomState';
 import useRoomData from './features/dashboard/hooks/useRoomData';
 import useSocketConnection from './features/dashboard/hooks/useSocketConnection';
@@ -19,6 +10,7 @@ import useRelayControls from './features/dashboard/hooks/useRelayControls';
 import useNotifications from './features/notifications/hooks/useNotifications';
 import usePlcStatuses from './features/dashboard/hooks/usePlcStatuses';
 import useAppNavigation from './features/navigation/hooks/useAppNavigation';
+import AuthenticatedAppLayout from './layouts/AuthenticatedAppLayout';
 import { getSavedUser } from './features/auth/utils/session';
 import { socketUrl } from './config/runtime';
 
@@ -246,102 +238,33 @@ function App() {
     );
   }
 
-  // ========================= Giao diện chính =========================
   return (
-    <div className="flex h-screen overflow-hidden bg-white">
-      <Toaster position="top-right" toastOptions={{ style: { fontSize: '14px', borderRadius: '10px' } }} />
-
-      {/* ===== Sidebar ===== */}
-      <Sidebar
-        activePage={activePage}
-        onNavigate={setActivePage}
-        connected={connected}
-        onRefresh={loadRooms}
-        onLogout={handleLogout}
-        user={user}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={toggleSidebarCollapsed}
-        mobileOpen={mobileSidebarOpen}
-        onMobileClose={closeMobileSidebar}
-        unreadCount={unreadCount}
-      />
-
-      {/* ===== Main area ===== */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Mobile top bar */}
-        <header className="lg:hidden flex items-center gap-3 bg-white border-b border-slate-200 px-4 py-3 flex-shrink-0 shadow-sm">
-          <button
-            onClick={openMobileSidebar}
-            className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            <Menu className="w-5 h-5 text-slate-600" />
-          </button>
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 shadow">
-            <Building2 className="w-4 h-4 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xs font-bold text-slate-800 leading-tight uppercase tracking-wide whitespace-nowrap">Viet Phuong Center Hotel</h1>
-            <p className="text-[11px] text-slate-400 whitespace-nowrap">Hệ thống điều khiển điện</p>
-          </div>
-          <span
-            className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${connected ? 'bg-green-500 animate-pulse' : 'bg-red-400'}`}
-            title={connected ? 'Đã kết nối' : reconnecting ? 'Đang thử kết nối lại' : 'Mất kết nối'}
-          />
-        </header>
-
-        {/* Page content */}
-        <main className="flex-1 overflow-hidden">
-          {!connected && (
-            <div role="status" aria-live="polite" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-              {reconnecting
-                ? 'Đang kết nối lại dữ liệu thời gian thực...'
-                : 'Kết nối thời gian thực đã mất.'}
-            </div>
-          )}
-          {activePage === 'dashboard' && (
-            <DashboardPage
-              rooms={rooms}
-              floors={floors}
-              roomsLoadError={roomsLoadError}
-              canControlMainRelay={user?.role === 'admin'}
-              onToggleMain={toggleMainRelay}
-              onToggleSub={toggleSubRelay}
-              onRefresh={loadRooms}
-            />
-          )}
-
-          {activePage === 'history' && (
-            <HistoryPage />
-          )}
-
-          {activePage === 'guide' && (
-            <GuidePage />
-          )}
-
-          {activePage === 'notifications' && (
-            <div className="flex flex-col h-full overflow-hidden">
-              <div className="flex-1 overflow-hidden p-3 sm:p-4">
-                <NotificationPanel
-                  notifications={notifications}
-                  onMarkAsRead={markAsRead}
-                  onClearAll={user?.role === 'admin' ? clearAllNotifications : undefined}
-                />
-              </div>
-            </div>
-          )}
-
-          {activePage === 'changePassword' && <ChangePasswordPage />}
-
-          {activePage === 'settings' && user?.role === 'admin' && (
-            <SettingsPage
-              onRoomsChanged={refreshRooms}
-              plcStatuses={plcStatuses}
-              allPlcsConnected={allPlcsConnected}
-            />
-          )}
-        </main>
-      </div>
-    </div>
+    <AuthenticatedAppLayout
+      user={user}
+      activePage={activePage}
+      onNavigate={setActivePage}
+      connected={connected}
+      reconnecting={reconnecting}
+      onRefresh={loadRooms}
+      onLogout={handleLogout}
+      sidebarCollapsed={sidebarCollapsed}
+      onToggleSidebarCollapsed={toggleSidebarCollapsed}
+      mobileSidebarOpen={mobileSidebarOpen}
+      onOpenMobileSidebar={openMobileSidebar}
+      onCloseMobileSidebar={closeMobileSidebar}
+      unreadCount={unreadCount}
+      rooms={rooms}
+      floors={floors}
+      roomsLoadError={roomsLoadError}
+      onToggleMain={toggleMainRelay}
+      onToggleSub={toggleSubRelay}
+      notifications={notifications}
+      onMarkNotificationRead={markAsRead}
+      onClearNotifications={clearAllNotifications}
+      onRoomsChanged={refreshRooms}
+      plcStatuses={plcStatuses}
+      allPlcsConnected={allPlcsConnected}
+    />
   );
 }
 
