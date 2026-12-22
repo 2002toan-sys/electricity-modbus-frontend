@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Menu, Building2 } from 'lucide-react';
 import { Toaster, toast } from 'react-hot-toast';
 
@@ -17,6 +17,7 @@ import useSocketConnection from './features/dashboard/hooks/useSocketConnection'
 import useAuthSession from './features/auth/hooks/useAuthSession';
 import useRelayControls from './features/dashboard/hooks/useRelayControls';
 import useNotifications from './features/notifications/hooks/useNotifications';
+import usePlcStatuses from './features/dashboard/hooks/usePlcStatuses';
 import { getSavedUser } from './features/auth/utils/session';
 import { socketUrl } from './config/runtime';
 
@@ -75,21 +76,18 @@ function App() {
     setNotifications,
   });
 
-  const updatePlcStatuses = useCallback((statuses) => {
-    const entries = Object.entries(statuses || {});
-    setPlcStatuses(Object.fromEntries(entries.map(([key, status]) => {
-      const floor = status?.floor ?? key.replace(/^floor_/, '');
-      const isConnected = typeof status === 'boolean'
-        ? status
-        : Boolean(status?.connected ?? status?.tcpConnected);
-      return [floor, isConnected];
-    })));
-  }, []);
-
   const mergeSocketState = useCallback(
     (room) => mergeLatestSocketState(room, socketRoomStatesRef.current),
     []
   );
+
+  const { updatePlcStatuses } = usePlcStatuses({
+    api,
+    user,
+    authChecking,
+    authCheckFailed,
+    setPlcStatuses,
+  });
 
   const { loadRooms, refreshRooms } = useRoomData({
     api,
@@ -99,16 +97,6 @@ function App() {
     setLoading,
     setRoomsLoadError,
   });
-
-  useEffect(() => {
-    if (!user || authChecking || authCheckFailed) {
-      setPlcStatuses({});
-      return;
-    }
-    api.getPlcStatus()
-      .then((result) => updatePlcStatuses(result.data))
-      .catch((error) => console.error('Error loading PLC status:', error));
-  }, [user, authChecking, authCheckFailed, updatePlcStatuses]);
 
   // Login / Logout
   const handleLoginSuccess = (userData) => {
