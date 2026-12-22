@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 import Login from './Login';
 import realApi from './services/api';
@@ -9,6 +9,7 @@ import useAuthSession from './features/auth/hooks/useAuthSession';
 import useRelayControls from './features/dashboard/hooks/useRelayControls';
 import useNotifications from './features/notifications/hooks/useNotifications';
 import usePlcStatuses from './features/dashboard/hooks/usePlcStatuses';
+import useDashboardSummary from './features/dashboard/hooks/useDashboardSummary';
 import useAppNavigation from './features/navigation/hooks/useAppNavigation';
 import AuthenticatedAppLayout from './layouts/AuthenticatedAppLayout';
 import { getSavedUser } from './features/auth/utils/session';
@@ -161,27 +162,11 @@ function App() {
     }
   }, []);
 
-  // ===== Nhóm phòng theo tầng =====
-  const floors = useMemo(() => {
-    const result = {};
-    rooms.forEach((room) => {
-      const floorNum = room.floor;
-      if (floorNum == null) return;
-      if (!result[floorNum]) result[floorNum] = [];
-      result[floorNum].push(room);
-    });
-    Object.values(result).forEach((list) =>
-      list.sort((a, b) => parseInt(a.room) - parseInt(b.room))
-    );
-    return result;
-  }, [rooms]);
-
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.read).length,
-    [notifications]
-  );
-  const allPlcsConnected = Object.values(plcStatuses).length > 0 &&
-    Object.values(plcStatuses).every(Boolean);
+  const { floors, unreadCount, allPlcsConnected } = useDashboardSummary({
+    rooms,
+    notifications,
+    plcStatuses,
+  });
 
   if (authChecking || authCheckFailed) {
     return (
