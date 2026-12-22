@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import useRoomData from './useRoomData';
 
 vi.mock('react-hot-toast', () => ({ toast: { error: vi.fn() } }));
@@ -19,6 +19,24 @@ describe('useRoomData', () => {
     setRooms = vi.fn();
     setLoading = vi.fn();
     setRoomsLoadError = vi.fn();
+  });
+
+  it('loads the initial room snapshot when the authenticated feature becomes enabled', async () => {
+    api.getRoomStates.mockResolvedValue([{ room: '201', floor: 2, state: '000' }]);
+    const options = {
+      api, roomsRef, socketRoomStatesRef, setRooms, setLoading, setRoomsLoadError,
+    };
+    const { rerender } = renderHook(
+      ({ enabled }) => useRoomData({ ...options, enabled }),
+      { initialProps: { enabled: false } }
+    );
+
+    expect(api.getRoomStates).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+
+    await waitFor(() => expect(api.getRoomStates).toHaveBeenCalledTimes(1));
+    expect(setRooms).toHaveBeenCalled();
   });
 
   it('normalizes REST snapshots against the latest socket state', async () => {
