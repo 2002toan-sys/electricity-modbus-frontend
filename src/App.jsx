@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Menu, Building2 } from 'lucide-react';
 import { Toaster, toast } from 'react-hot-toast';
 
