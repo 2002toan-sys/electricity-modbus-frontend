@@ -67,10 +67,13 @@ const Sidebar = ({
             {/* Mobile close */}
             {isMobileDrawer && (
               <button
+                type="button"
                 onClick={onMobileClose}
-                className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0"
+                aria-label="Đóng menu"
+                title="Đóng menu"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 active:bg-slate-200"
               >
-                <X className="w-4 h-4 text-slate-400" />
+                <X className="h-5 w-5" />
               </button>
             )}
           </div>
