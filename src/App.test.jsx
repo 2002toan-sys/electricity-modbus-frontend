@@ -78,9 +78,14 @@ beforeEach(() => {
     on: vi.fn((event, handler) => {
       socketHandlers[event] = handler;
     }),
+    off: vi.fn((event, handler) => {
+      if (socketHandlers[event] === handler) {
+        delete socketHandlers[event];
+      }
+    }),
     emit: vi.fn(),
     connect: vi.fn(),
-    close: vi.fn(),
+    disconnect: vi.fn(),
   };
   api.getAccessToken.mockReturnValue(null);
   api.refreshSession.mockResolvedValue({
