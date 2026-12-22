@@ -18,6 +18,7 @@ import useAuthSession from './features/auth/hooks/useAuthSession';
 import useRelayControls from './features/dashboard/hooks/useRelayControls';
 import useNotifications from './features/notifications/hooks/useNotifications';
 import usePlcStatuses from './features/dashboard/hooks/usePlcStatuses';
+import useAppNavigation from './features/navigation/hooks/useAppNavigation';
 import { getSavedUser } from './features/auth/utils/session';
 import { socketUrl } from './config/runtime';
 
@@ -39,20 +40,24 @@ function App() {
   const [reconnecting, setReconnecting] = useState(true);
   const [plcStatuses, setPlcStatuses] = useState({});
 
-  // Sidebar state
-  const [activePage, setActivePage] = useState('dashboard');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const {
+    activePage,
+    setActivePage,
+    activePageRef,
+    sidebarCollapsed,
+    toggleSidebarCollapsed,
+    mobileSidebarOpen,
+    openMobileSidebar,
+    closeMobileSidebar,
+  } = useAppNavigation();
 
   const wsRef = useRef(null);
   const roomsRef = useRef([]);
   const socketRoomStatesRef = useRef(new Map());
-  const activePageRef = useRef(activePage);
   const lastActivitySignalRef = useRef(0);
 
-  // Keep refs in sync
+  // Keep the latest REST room snapshot available to async socket handlers.
   useEffect(() => { roomsRef.current = rooms; }, [rooms]);
-  useEffect(() => { activePageRef.current = activePage; }, [activePage]);
 
   useAuthSession({
     api,
@@ -255,9 +260,9 @@ function App() {
         onLogout={handleLogout}
         user={user}
         collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        onToggleCollapse={toggleSidebarCollapsed}
         mobileOpen={mobileSidebarOpen}
-        onMobileClose={() => setMobileSidebarOpen(false)}
+        onMobileClose={closeMobileSidebar}
         unreadCount={unreadCount}
       />
 
@@ -266,7 +271,7 @@ function App() {
         {/* Mobile top bar */}
         <header className="lg:hidden flex items-center gap-3 bg-white border-b border-slate-200 px-4 py-3 flex-shrink-0 shadow-sm">
           <button
-            onClick={() => setMobileSidebarOpen(true)}
+            onClick={openMobileSidebar}
             className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
           >
             <Menu className="w-5 h-5 text-slate-600" />
