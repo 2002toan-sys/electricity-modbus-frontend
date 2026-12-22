@@ -5,7 +5,6 @@ export default function useNotifications({
   user,
   authChecking,
   authCheckFailed,
-  notifications,
   setNotifications,
 }) {
   const loadNotifications = useCallback(async () => {
