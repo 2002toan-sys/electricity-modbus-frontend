@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { toast } from 'react-hot-toast';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 /**
  * Executes relay commands and only applies a state returned as VERIFIED by
@@ -45,7 +46,7 @@ export default function useRelayControls({ api, socketRoomStatesRef, setRooms, r
     } catch (refreshError) {
       console.error('Unable to refresh room state after relay failure:', refreshError);
     }
-    toast.error(error.message || 'Không thể cập nhật relay.');
+    toast.error(translateErrorMessage(error, 'Không thể cập nhật relay.'));
   }, [refreshRooms]);
 
   const toggleMainRelay = useCallback(async (roomNumber, newStatus) => {
