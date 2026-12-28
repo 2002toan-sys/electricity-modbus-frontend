@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 /**
  * Coordinates session restoration, periodic token verification, and
@@ -102,7 +103,7 @@ export default function useAuthSession({
       } catch (error) {
         if (!active) return;
         console.error('Token verification failed:', error);
-        setAuthCheckError(error.message || 'Không thể xác thực token đăng nhập.');
+        setAuthCheckError(translateErrorMessage(error, 'Không thể xác thực phiên đăng nhập.'));
         if (firstCheck) setAuthCheckFailed(true);
       } finally {
         verificationInProgress = false;
