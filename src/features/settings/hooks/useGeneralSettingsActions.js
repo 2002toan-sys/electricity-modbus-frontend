@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { EMPTY_SETTINGS } from '../constants';
 import { buildSystemSettingsPayload } from '../utils/settingsPayload';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 const useGeneralSettingsActions = ({ api, settings, setSettings }) => {
   const [savingSettings, setSavingSettings] = useState(false);
@@ -25,7 +26,7 @@ const useGeneralSettingsActions = ({ api, settings, setSettings }) => {
         ? 'Đã lưu cấu hình. Cần khởi động lại backend để áp dụng cổng, keep-alive hoặc rate limit mới.'
         : 'Đã lưu cấu hình hệ thống');
     } catch (saveError) {
-      toast.error(saveError.message || 'Không thể lưu cấu hình hệ thống');
+      toast.error(translateErrorMessage(saveError, 'Không thể lưu cấu hình hệ thống'));
     } finally {
       setSavingSettings(false);
     }
@@ -37,7 +38,7 @@ const useGeneralSettingsActions = ({ api, settings, setSettings }) => {
       const result = await api.testTelegram();
       toast.success(result.message || 'Đã gửi tin nhắn kiểm tra Telegram');
     } catch (testError) {
-      toast.error(testError.message || 'Không thể gửi tin nhắn kiểm tra Telegram');
+      toast.error(translateErrorMessage(testError, 'Không thể gửi tin nhắn kiểm tra Telegram'));
     } finally {
       setTestingTelegram(false);
     }
@@ -56,7 +57,7 @@ const useGeneralSettingsActions = ({ api, settings, setSettings }) => {
       if (result.skipped.length > 0) toast.error(message);
       else toast.success(message);
     } catch (restoreError) {
-      toast.error(restoreError.message || 'Không thể khôi phục trạng thái relay đã lưu');
+      toast.error(translateErrorMessage(restoreError, 'Không thể khôi phục trạng thái relay đã lưu'));
     } finally {
       setRestoringRelays(false);
     }
