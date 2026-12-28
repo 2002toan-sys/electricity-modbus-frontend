@@ -1,4 +1,5 @@
 import { API_BASE } from './shared';
+import { translateErrorMessage } from '../../utils/translateErrorMessage';
 
 export function createConfigurationApi({ getHeaders, handleAuthError }) {
   const requestRoomConfig = async (path, { method = 'GET', body, csrf = false, credentials } = {}) => {
@@ -15,7 +16,7 @@ export function createConfigurationApi({ getHeaders, handleAuthError }) {
       throw new Error('Backend trả về phản hồi không hợp lệ (HTTP ' + response.status + ').');
     }
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Failed to update room configuration');
+    if (!response.ok) throw new Error(translateErrorMessage(result.error, 'Không thể cập nhật cấu hình. Vui lòng thử lại.'));
     return result;
   };
 
