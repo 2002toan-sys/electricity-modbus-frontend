@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AlertCircle, Building2, Eye, EyeOff, Loader2, Lock, PowerIcon, User } from 'lucide-react';
 import api from './services/api';
 import { apiBase } from './config/runtime';
+import { translateErrorMessage } from './utils/translateErrorMessage';
 
 const API_BASE = apiBase;
 const AUTH_BASE = `${API_BASE.replace(/\/api\/?$/, '')}/api/auth`;
@@ -50,7 +51,7 @@ function Login({ onLoginSuccess }) {
         body: JSON.stringify({ username, password }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Đăng nhập thất bại');
+      if (!response.ok) throw new Error(translateErrorMessage(data.error, 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.'));
       if (!data.accessToken || !data.user?.username || !data.user?.role) {
         throw new Error('Backend trả về dữ liệu đăng nhập không hợp lệ.');
       }
@@ -66,7 +67,7 @@ function Login({ onLoginSuccess }) {
       localStorage.setItem('user', JSON.stringify(data.user));
       onLoginSuccess(data.user);
     } catch (error) {
-      setError(error.message);
+      setError(translateErrorMessage(error, 'Đăng nhập thất bại. Vui lòng thử lại.'));
     } finally {
       setLoading(false);
     }

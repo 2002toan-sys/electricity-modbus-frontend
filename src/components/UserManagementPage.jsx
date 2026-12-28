@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Pencil, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import { translateErrorMessage } from '../utils/translateErrorMessage';
+import { translateErrorMessage } from '../utils/translateErrorMessage';
 
 const EMPTY_USER = { username: '', full_name: '', role: 'user', password: '' };
 
@@ -22,7 +24,7 @@ const UserManagementPage = () => {
       if (!Array.isArray(result)) throw new Error('Dữ liệu người dùng không hợp lệ');
       setUsers(result);
     } catch (loadError) {
-      setError(loadError.message || 'Không thể tải danh sách người dùng');
+      setError(translateErrorMessage(loadError, 'Không thể tải danh sách người dùng'));
     } finally {
       setLoading(false);
     }
@@ -76,7 +78,7 @@ const UserManagementPage = () => {
       closeForm();
       await loadUsers();
     } catch (saveError) {
-      toast.error(saveError.message || 'Không thể lưu người dùng');
+      toast.error(translateErrorMessage(saveError, 'Không thể lưu người dùng'));
     } finally {
       setSaving(false);
     }
@@ -89,7 +91,7 @@ const UserManagementPage = () => {
       toast.success(`Đã xóa người dùng ${user.username}`);
       await loadUsers();
     } catch (deleteError) {
-      toast.error(deleteError.message || 'Không thể xóa người dùng');
+      toast.error(translateErrorMessage(deleteError, 'Không thể xóa người dùng'));
     }
   };
 

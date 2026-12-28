@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { EMPTY_ROOM } from '../constants';
 import { buildRoomPayload } from '../utils/settingsPayload';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 const useRoomManagement = ({
   api,
@@ -67,7 +68,7 @@ const useRoomManagement = ({
       await loadRooms();
       await onRoomsChanged();
     } catch (saveError) {
-      toast.error(saveError.message || 'Không thể lưu cấu hình phòng');
+      toast.error(translateErrorMessage(saveError, 'Không thể lưu cấu hình phòng'));
     } finally {
       setSavingRoom(false);
     }
@@ -81,7 +82,7 @@ const useRoomManagement = ({
       await loadRooms();
       await onRoomsChanged();
     } catch (updateError) {
-      toast.error(updateError.message || 'Không thể cập nhật trạng thái phòng');
+      toast.error(translateErrorMessage(updateError, 'Không thể cập nhật trạng thái phòng'));
     }
   };
 
@@ -93,7 +94,7 @@ const useRoomManagement = ({
       await loadRooms();
       await onRoomsChanged();
     } catch (deleteError) {
-      toast.error(deleteError.message || 'Không thể vô hiệu hóa phòng');
+      toast.error(translateErrorMessage(deleteError, 'Không thể vô hiệu hóa phòng'));
     }
   };
 
@@ -113,7 +114,7 @@ const useRoomManagement = ({
           await api.deleteRoom(roomNumber);
           deletedCount += 1;
         } catch (deleteError) {
-          failedRooms.push(`${roomNumber}: ${deleteError.message || 'Không thể vô hiệu hóa'}`);
+          failedRooms.push(`${roomNumber}: ${translateErrorMessage(deleteError, 'Không thể vô hiệu hóa')}`);
         }
       }
 

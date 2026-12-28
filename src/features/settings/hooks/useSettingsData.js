@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 import { EMPTY_SETTINGS } from '../constants';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 export default function useSettingsData({ api, setRooms, setSelectedRooms, setPlcs, setSettings, setSettingsLoaded, setLoading, setPlcLoading, setSettingsLoading, setError, setPlcError, setSettingsError }) {
   const loadRooms = useCallback(async () => {
@@ -12,7 +14,7 @@ export default function useSettingsData({ api, setRooms, setSelectedRooms, setPl
         data.some((room) => room.room_number === roomNumber && Number(room.is_active))
       )));
     } catch (loadError) {
-      setError(loadError.message || 'Không thể tải cấu hình phòng');
+      setError(translateErrorMessage(loadError, 'Không thể tải cấu hình phòng'));
     } finally {
       setLoading(false);
     }
@@ -24,7 +26,7 @@ export default function useSettingsData({ api, setRooms, setSelectedRooms, setPl
     try {
       setPlcs(await api.getPlcsConfig());
     } catch (loadError) {
-      setPlcError(loadError.message || 'Không thể tải cấu hình PLC');
+      setPlcError(translateErrorMessage(loadError, 'Không thể tải cấu hình PLC'));
     } finally {
       setPlcLoading(false);
     }
@@ -44,7 +46,7 @@ export default function useSettingsData({ api, setRooms, setSelectedRooms, setPl
       });
       setSettingsLoaded(true);
     } catch (loadError) {
-      setSettingsError(loadError.message || 'Không thể tải cấu hình hệ thống');
+      setSettingsError(translateErrorMessage(loadError, 'Không thể tải cấu hình hệ thống'));
     } finally {
       setSettingsLoading(false);
     }

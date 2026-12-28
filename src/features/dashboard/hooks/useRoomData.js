@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { normalizeRoomList } from '../utils/roomState';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 /**
  * Owns REST room loading while the socket-state ref remains the realtime
@@ -29,7 +30,7 @@ export default function useRoomData({
       return true;
     } catch (error) {
       console.error('Lỗi tải dữ liệu:', error);
-      setRoomsLoadError(error.message || 'Không thể tải dữ liệu phòng.');
+      setRoomsLoadError(translateErrorMessage(error, 'Không thể tải dữ liệu phòng.'));
       toast.error('Không thể tải dữ liệu phòng.');
       return false;
     } finally {

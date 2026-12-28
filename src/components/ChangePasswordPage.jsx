@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { KeyRound, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import { translateErrorMessage } from '../utils/translateErrorMessage';
+import { translateErrorMessage } from '../utils/translateErrorMessage';
 
 const ChangePasswordPage = () => {
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
@@ -29,7 +31,7 @@ const ChangePasswordPage = () => {
       setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       toast.success('Đã đổi mật khẩu');
     } catch (changeError) {
-      setError(changeError.message || 'Không thể đổi mật khẩu');
+      setError(translateErrorMessage(changeError, 'Không thể đổi mật khẩu'));
     } finally {
       setSaving(false);
     }
