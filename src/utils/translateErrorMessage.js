@@ -4,7 +4,7 @@ const ERROR_TRANSLATIONS = [
   [/failed to fetch|networkerror|network request failed/i, 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.'],
   [/timeout|timed out/i, 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.'],
   [/plc offline|plc.*offline/i, 'PLC hiện không kết nối. Vui lòng kiểm tra kết nối PLC.'],
-  [/invalid credentials|incorrect password|wrong password/i, 'Tên đăng nhập hoặc mật khẩu không chính xác.'],
+  [/invalid credentials|invalid username or password|incorrect password|wrong password/i, 'Tên đăng nhập hoặc mật khẩu không chính xác.'],
   [/user not found/i, 'Không tìm thấy tài khoản người dùng.'],
   [/already exists|duplicate/i, 'Dữ liệu đã tồn tại. Vui lòng kiểm tra lại.'],
   [/validation failed|invalid input|bad request/i, 'Thông tin gửi lên không hợp lệ. Vui lòng kiểm tra lại.'],
@@ -23,7 +23,7 @@ export function translateErrorMessage(error, fallback = 'Đã xảy ra lỗi. Vu
   if (!normalized) return fallback;
 
   // Keep messages that are already written in Vietnamese.
-  if (/[\\u00C0-\\u024F]/.test(normalized)) return normalized;
+  if (/[À-ỹ]/.test(normalized)) return normalized;
 
   const translation = ERROR_TRANSLATIONS.find(([pattern]) => pattern.test(normalized));
   if (translation) return translation[1];
