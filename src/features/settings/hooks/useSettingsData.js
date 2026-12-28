@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { EMPTY_SETTINGS } from '../constants';
 import { translateErrorMessage } from '../../../utils/translateErrorMessage';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 export default function useSettingsData({ api, setRooms, setSelectedRooms, setPlcs, setSettings, setSettingsLoaded, setLoading, setPlcLoading, setSettingsLoading, setError, setPlcError, setSettingsError }) {
   const loadRooms = useCallback(async () => {
