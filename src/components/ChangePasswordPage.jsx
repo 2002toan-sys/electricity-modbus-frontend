@@ -3,6 +3,7 @@ import { KeyRound, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { translateErrorMessage } from '../utils/translateErrorMessage';
+import { translateErrorMessage } from '../utils/translateErrorMessage';
 
 const ChangePasswordPage = () => {
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
