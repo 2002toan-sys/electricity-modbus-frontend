@@ -7,12 +7,14 @@ export const CSRF_HEADERS = {
   'X-CSRF-Protection': '1',
 };
 
+import { translateErrorMessage } from '../../utils/translateErrorMessage';
+
 export async function readJsonResponse(response, fallbackMessage) {
   let result;
   try { result = await response.json(); }
   catch (error) {
     throw new Error(fallbackMessage + ' (HTTP ' + response.status + ': invalid JSON)', { cause: error });
   }
-  if (!response.ok) throw new Error(result?.error || (fallbackMessage + ' (HTTP ' + response.status + ')'));
+  if (!response.ok) throw new Error(translateErrorMessage(result?.error, fallbackMessage + ' (HTTP ' + response.status + ')'));
   return result;
 }
