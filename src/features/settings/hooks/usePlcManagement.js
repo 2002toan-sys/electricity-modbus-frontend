@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { EMPTY_PLC } from '../constants';
 import { buildPlcPayload } from '../utils/settingsPayload';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 const usePlcManagement = ({ api, rooms, loadPlcs }) => {
   const [savingPlc, setSavingPlc] = useState(false);
@@ -46,7 +47,7 @@ const usePlcManagement = ({ api, rooms, loadPlcs }) => {
       closePlcForm();
       await loadPlcs();
     } catch (saveError) {
-      toast.error(saveError.message || 'Không thể lưu cấu hình PLC');
+      toast.error(translateErrorMessage(saveError, 'Không thể lưu cấu hình PLC'));
     } finally {
       setSavingPlc(false);
     }
@@ -66,7 +67,7 @@ const usePlcManagement = ({ api, rooms, loadPlcs }) => {
       toast.success(`Đã xóa PLC tầng ${plc.floor}`);
       await loadPlcs();
     } catch (deleteError) {
-      toast.error(deleteError.message || 'Không thể xóa cấu hình PLC');
+      toast.error(translateErrorMessage(deleteError, 'Không thể xóa cấu hình PLC'));
     } finally {
       setSavingPlc(false);
     }
