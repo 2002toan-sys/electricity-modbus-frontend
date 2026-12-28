@@ -9,6 +9,8 @@ export const CSRF_HEADERS = {
 
 import { translateErrorMessage } from '../../utils/translateErrorMessage';
 
+import { translateErrorMessage } from '../../utils/translateErrorMessage';
+
 export async function readJsonResponse(response, fallbackMessage) {
   let result;
   try { result = await response.json(); }
