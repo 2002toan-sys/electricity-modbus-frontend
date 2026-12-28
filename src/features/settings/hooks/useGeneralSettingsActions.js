@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { EMPTY_SETTINGS } from '../constants';
 import { buildSystemSettingsPayload } from '../utils/settingsPayload';
 import { translateErrorMessage } from '../../../utils/translateErrorMessage';
+import { translateErrorMessage } from '../../../utils/translateErrorMessage';
 
 const useGeneralSettingsActions = ({ api, settings, setSettings }) => {
   const [savingSettings, setSavingSettings] = useState(false);
