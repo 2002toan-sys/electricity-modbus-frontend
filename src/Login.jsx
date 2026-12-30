@@ -5,7 +5,7 @@ import { apiBase } from './config/runtime';
 import { toVietnameseErrorMessage } from './services/api/shared';
 
 const API_BASE = apiBase;
-const AUTH_BASE = `${API_BASE.replace(/\\/api\\/?$/, '')}/api/auth`;
+const AUTH_BASE = `${API_BASE.replace(/\/api\/?$/, '')}/api/auth`;
 
 function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
