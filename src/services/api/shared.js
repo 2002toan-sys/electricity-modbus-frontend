@@ -13,6 +13,12 @@ export async function readJsonResponse(response, fallbackMessage) {
   catch (error) {
     throw new Error(fallbackMessage + ' (HTTP ' + response.status + ': invalid JSON)', { cause: error });
   }
-  if (!response.ok) throw new Error(result?.error || (fallbackMessage + ' (HTTP ' + response.status + ')'));
+  if (!response.ok) {
+    const message = result?.error || (fallbackMessage + ' (HTTP ' + response.status + ')');
+    if (/user can only control sub relay when main relay is on/i.test(message)) {
+      throw new Error('Bạn phải nhận phòng trước khi thực hiện thao tác này.');
+    }
+    throw new Error(message);
+  }
   return result;
 }
