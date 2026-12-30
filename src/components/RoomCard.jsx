@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Power, Loader2 } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { getStateColor } from '../utils/constants';
 
 const RoomCard = React.memo(({
@@ -41,6 +42,10 @@ const RoomCard = React.memo(({
     e.stopPropagation();
     if (isTogglingSub) return;
     const nextState = !displayedSubStatus;
+    if (nextState && !displayedMainStatus) {
+      toast.error('Không thể bật công tắc B khi công tắc A đang tắt. Vui lòng bật công tắc A trước.');
+      return;
+    }
     setDesiredSubStatus(nextState);
     try {
       await onToggleSub(room, nextState);
