@@ -8,6 +8,7 @@ export const CSRF_HEADERS = {
 };
 
 const ERROR_TRANSLATIONS = [
+  [/user can only control sub relay when main relay is on/i, 'Bạn phải nhận phòng trước khi thực hiện thao tác này.'],
   [/\bunauthorized\b|\bunauthenticated\b|\btoken expired\b/i, 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'],
   [/\bforbidden\b|\baccess denied\b/i, 'Bạn không có quyền thực hiện thao tác này.'],
   [/\bnetwork error\b|\bfailed to fetch\b|\bnetwork request failed\b/i, 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.'],
