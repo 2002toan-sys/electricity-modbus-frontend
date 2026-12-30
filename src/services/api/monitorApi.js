@@ -4,9 +4,9 @@ export function createMonitorApi({ getHeaders, handleAuthError, requestRoomConfi
   return {
     async getRoomStates() {
       const response = await fetch(API_BASE + '/monitor/rooms', { headers: getHeaders() });
-      if (response.status === 401) { handleAuthError(); throw new Error('Unauthorized'); }
-      const rooms = await readJsonResponse(response, 'Failed to fetch rooms');
-      if (!Array.isArray(rooms)) throw new Error('Invalid room list response: expected an array.');
+      if (response.status === 401) { handleAuthError(); throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'); }
+      const rooms = await readJsonResponse(response, 'Không thể tải dữ liệu phòng. Vui lòng thử lại.');
+      if (!Array.isArray(rooms)) throw new Error('Dữ liệu danh sách phòng từ máy chủ không hợp lệ.');
       return rooms;
     },
     async getStateHistory(params = {}) {
@@ -24,10 +24,10 @@ export function createMonitorApi({ getHeaders, handleAuthError, requestRoomConfi
           handleAuthError();
           return { data: [], pagination: { total: 0, page: 1, totalPages: 1 } };
         }
-        if (!response.ok) throw new Error('Failed to fetch history');
+        if (!response.ok) throw new Error('Không thể tải lịch sử trạng thái phòng.');
         return await response.json();
       } catch (error) {
-        console.error('API Error (getStateHistory):', error);
+        console.error('Lỗi API (getStateHistory):', error);
         return { data: [], pagination: { total: 0, page: 1, totalPages: 1 } };
       }
     },
